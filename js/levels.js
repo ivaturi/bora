@@ -1,31 +1,32 @@
-// The levels: which lessons and quizzes belong to each, and which are open. To add a level, add its lessons to lessons.js
-// and its quizzes to quizzes.js, then a line here that says how many of each there are.
-// Lesson and quiz numbers run on from one level to the next, because progress is saved under them: never renumber.
-// Lessons show that number; quizzes are shown counting from 1 in each level.
+// The levels: which lessons belong to each, how they group into units, and which levels are open. To add a level, add its
+// lessons to lessons.js and its quizzes to lesson-quizzes.js and test-quizzes.js, then a line here.
+// Lesson and unit numbers run on from one level to the next, because progress is saved under them: never renumber.
 const Levels = (() => {
-  // `read` greets you on the front page once the lessons are done; `passed` is said after the final exam.
+  // `units` says how many lessons each unit test covers: three, or the two that are left at the end.
+  // `read` greets you on the front page once the lessons are done; `passed` is said after the last final test.
   const PLAN = [
-    { name: "the alphabet", lessons: 14, quizzes: 7,
+    { name: "the alphabet", units: [3, 3, 3, 3, 2],
       read: ["you can read", "All 40 letters are yours. See what you can do with them."],
-      passed: "You passed the final exam. Forty letters, from banana to Wi-Fi, and you worked most of it out yourself." }
+      passed: "That was the last test of the level. Forty letters, from banana to Wi-Fi, and you worked most of it out yourself." }
   ];
 
-  // Turns the counts into numbers: { lessons: [1 … 14], quizzes: [1 … 7] }
+  // Turns the counts into numbers: { units: [{ n: 1, lessons: [1, 2, 3] }, …], lessons: [1 … 14] }
   function lay(plan) {
-    let lesson = 0, quiz = 0;
-    return plan.map((level, i) => ({ ...level, n: i + 1,
-      lessons: Array.from({ length: level.lessons }, () => ++lesson), quizzes: Array.from({ length: level.quizzes }, () => ++quiz) }));
+    let lesson = 0, unit = 0;
+    return plan.map((level, i) => {
+      const units = level.units.map(size => ({ n: ++unit, lessons: Array.from({ length: size }, () => ++lesson) }));
+      return { ...level, n: i + 1, units, lessons: units.flatMap(u => u.lessons) };
+    });
   }
   const list = lay(PLAN);
 
   const ofLesson = n => list.find(l => l.lessons.includes(n));
-  const ofQuiz = n => list.find(l => l.quizzes.includes(n));
-  const quizName = n => Quizzes.list[n - 1].final ? "final exam" : `quiz ${ofQuiz(n).quizzes.indexOf(n) + 1}`;
 
-  // A level is passed when its last quiz is beaten, or its lessons are done if it has no quizzes yet. That opens the next.
-  const passed = ({ lessons, quizzes }) => quizzes.length ? !!Store.beaten()[quizzes.at(-1)] : lessons.every(n => Store.finished()[n]);
+  // A level is passed when its last final test is beaten, or its lessons are done if it has no final test yet. That opens the next.
+  const lastTest = level => { const { final } = Quizzes.of(level); return final && Quizzes.idOf(final, final.steps.length); };
+  const passed = level => lastTest(level) ? !!Store.beaten()[lastTest(level)] : level.lessons.every(n => Store.finished()[n]);
   const isOpen = level => level.n === 1 || passed(list[level.n - 2]);
-  const toOpen = level => { const { lessons, quizzes } = list[level.n - 2]; return quizzes.length ? `beat ${quizzes.length > 1 ? "the " : ""}${quizName(quizzes.at(-1))} first` : `after lesson ${lessons.at(-1)}`; };
+  const toOpen = level => { const before = list[level.n - 2]; return lastTest(before) ? "beat the final tests first" : `after lesson ${before.lessons.at(-1)}`; };
 
   // The next lesson, or 0 when every lesson in the open levels is done.
   const upNext = () => { const done = Store.finished(); return list.filter(isOpen).flatMap(l => l.lessons).find(n => !done[n]) || 0; };
@@ -47,6 +48,6 @@ const Levels = (() => {
     if (changed) folds[changed.dataset.fold] = !changed.open;  // the click comes before the fold changes
   }
 
-  return { list, lay, ofLesson, ofQuiz, quizName, isOpen, upNext, current, fold, heading, section, remember };
+  return { list, lay, ofLesson, isOpen, upNext, current, fold, heading, section, remember };
 })();
 if (typeof module !== "undefined") module.exports = Levels;

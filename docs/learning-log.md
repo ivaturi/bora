@@ -2,6 +2,12 @@
 
 Tried, learned, next. Newest first.
 
+## 2026-12-22 · Quizzes for every lesson
+
+- **Tried:** seven quizzes over 14 lessons.
+- **Learned:** Abhi wants them closer to the lesson, and climbing from looking to explaining: three per lesson, per unit and per level.
+- **Next:** 0.5. Watch which of the three steps teaches something, and which feels flat.
+
 ## 2026-12-22 · First lessons in use
 
 - **Tried:** 0.1, lessons 1 to 7, meant as one a day.

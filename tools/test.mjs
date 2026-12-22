@@ -6,6 +6,9 @@ const require = createRequire(import.meta.url);
 const Hangul = globalThis.Hangul = require("../js/hangul.js");
 const { list } = globalThis.Lessons = require("../js/lessons.js");
 const { tray, wordTray, NUDGE } = require("../js/lesson.js");
+globalThis.Questions = require("../js/questions.js");
+const LessonQuizzes = globalThis.LessonQuizzes = require("../js/lesson-quizzes.js");
+const TestQuizzes = globalThis.TestQuizzes = require("../js/test-quizzes.js");
 const Quizzes = globalThis.Quizzes = require("../js/quizzes.js");
 const Levels = globalThis.Levels = require("../js/levels.js");
 const Quiz = require("../js/quiz.js");
@@ -73,67 +76,88 @@ assert.equal(typed("ㅎㅏㄴㄱㅜㄱ"), "한국");
 assert.equal(typed("ㅂㅏㅃㅏ"), "바빠");
 assert.equal(typed("ㄱㅏㄴ", false), "가ㄴ");
 
-// Quizzes: every Korean letter was taught in the lessons a quiz follows, and every question can be answered
-Quizzes.list.forEach(({ after, questions, final, about }, i) => {
-  assert.ok(about);
-  if (final) assert.ok(questions.length >= 10); else assert.equal(questions.length, 10);
-  const taught = Hangul.known(after);
-  questions.forEach((q, k) => {
-    const at = `quiz ${i + 1}, question ${k + 1} (${q.kind})`;
-    for (const w of JSON.stringify(q).match(/[ㄱ-ㅣ가-힣]+/g) || []) {
-      for (const l of w.match(/[ㄱ-ㅣ]/g) || []) assert.ok(taught.includes(l), `${at}: ${l}`);
-      const blocks = w.match(/[가-힣]/g);
-      if (blocks) assert.ok(Hangul.lessonOf(blocks.join("")) <= after, `${at}: ${w} needs a later lesson`);
-    }
-    assert.ok(q.ask && q.text, at);
-    if (q.kind === "pick") {
-      assert.equal(q.options.filter(o => typeof o === "string").length, 1, `${at}: one right answer`);
-      for (const o of q.options) if (Array.isArray(o)) assert.ok(o[0] && o[1], at);
-    }
-    if (q.kind === "build") {
-      assert.ok(q.hint && Quiz.tray(q).length <= 12, at);
-      for (const l of q.extra) assert.ok(!Hangul.letters(q.ko).includes(l), `${at}: ${l} is in the word`);
-      for (const l of Hangul.letters(q.ko)) assert.ok(Quiz.tray(q).includes(l), at);
-    }
-    if (q.kind === "lab") {
-      const seen = new Set([q.from]);
-      for (const b of seen) for (const l of q.tray) seen.add(Quiz.swap(b, l));
-      assert.ok(!Quiz.reached(q, q.from) && [...seen].some(b => Quiz.reached(q, b)), `${at}: can't be reached`);
-    }
-    if (q.kind === "explain") assert.ok(q.again, at);
-    if (q.kind === "free") assert.ok(q.least > 0 && q.tray.length <= 24, at);
-  });
-});
-assert.deepEqual([1, 7].map(Quizzes.needed), [8, 12]);
-
-// Levels: every lesson and quiz belongs to one, and each level's last quiz is its only final exam
+// Every lesson, unit and level has three quizzes, of a size that suits the bar of three in four
 assert.deepEqual(Levels.list.flatMap(l => l.lessons), list.map((_, i) => i + 1));
-assert.deepEqual(Levels.list.flatMap(l => l.quizzes), Quizzes.list.map((_, i) => i + 1));
-for (const { name, lessons, quizzes, read, passed } of Levels.list) {
-  assert.ok(name && lessons.length && read.length === 2 && passed);
-  quizzes.forEach((n, i) => {
-    assert.equal(!!Quizzes.list[n - 1].final, i === quizzes.length - 1, `quiz ${n}`);
-    assert.ok(lessons.includes(Quizzes.list[n - 1].after), `quiz ${n} follows a lesson of another level`);
+assert.equal(LessonQuizzes.length, list.length);
+assert.equal(TestQuizzes.units.length, Levels.list.flatMap(l => l.units).length);
+const sets = Levels.list.flatMap(Quizzes.setsOf);
+assert.equal(sets.length, 14 + 5 + 1);
+const SIZE = { lesson: 4, unit: 6, final: 10 };
+assert.deepEqual([4, 6, 10].map(n => Quizzes.needed(Array(n))), [3, 5, 8]);
+for (const { name, units, read, passed } of Levels.list) assert.ok(name && units.length && read.length === 2 && passed);
+
+// Every Korean letter was taught in the lessons a quiz follows, every question can be answered, and none is asked twice
+const asked = new Set();
+for (const set of sets) {
+  const after = set.lessons.at(-1), taught = Hangul.known(after);
+  assert.equal(set.steps.length, Quizzes.STEPS.length);
+  set.steps.forEach((questions, s) => {
+    const id = Quizzes.idOf(set, s + 1);
+    assert.equal(Quizzes.get(id).questions, questions);
+    assert.equal(questions.length, SIZE[set.kind], id);
+    questions.forEach((q, k) => {
+      const at = `${id}, question ${k + 1} (${q.kind})`;
+      for (const w of JSON.stringify(q).match(/[ㄱ-ㅣ가-힣]+/g) || []) {
+        for (const l of w.match(/[ㄱ-ㅣ]/g) || []) assert.ok(taught.includes(l), `${at}: ${l}`);
+        const blocks = w.match(/[가-힣]/g);
+        if (blocks) assert.ok(Hangul.lessonOf(blocks.join("")) <= after, `${at}: ${w} needs a later lesson`);
+      }
+      assert.ok(q.ask && q.text, at);
+      const same = [q.ask, q.show, q.ko].join();
+      assert.ok(!asked.has(same), `${at}: asked before`);
+      asked.add(same);
+      if (q.options) {
+        assert.equal(q.options.filter(o => typeof o === "string").length, 1, `${at}: one right answer`);
+        assert.equal(new Set(q.options.map(o => [].concat(o)[0])).size, q.options.length, `${at}: the same answer twice`);
+        for (const o of q.options) if (Array.isArray(o)) assert.ok(o[0] && o[1], at);
+        assert.ok(!JSON.stringify(q.options).includes('\\"'), `${at}: quotes would break the button`);
+      }
+      if (q.kind === "build") {
+        assert.ok(q.hint && Quiz.tray(q).length <= 12, at);
+        for (const l of q.extra) assert.ok(!Hangul.letters(q.ko).includes(l), `${at}: ${l} is in the word`);
+        for (const l of Hangul.letters(q.ko)) assert.ok(Quiz.tray(q).includes(l), at);
+      }
+      if (q.kind === "lab" || q.kind === "explore") {
+        const seen = new Set([q.from]);
+        for (const b of seen) for (const l of q.tray) seen.add(Quiz.swap(b, l));
+        for (const b of seen) assert.ok(/^[가-힣]$/.test(b) && Hangul.lessonOf(b) <= after, `${at}: can make ${b}`);
+        if (q.kind === "explore") assert.ok(q.then && q.least > 2 && seen.size >= q.least, `${at}: only ${seen.size} blocks`);
+        else assert.ok(!Quiz.reached(q, q.from) && [...seen].some(b => Quiz.reached(q, b)), `${at}: can't be reached`);
+      }
+      if (q.kind === "explain") assert.ok(q.again, at);
+      if (q.kind === "free") assert.ok(q.least > 0 && q.tray.length <= 24 && q.ends === after >= 10, at);
+      if (q.kind === "order") assert.ok(q.menu.length >= q.least && q.least <= 3 && after >= 9, at);
+    });
   });
 }
-assert.deepEqual(Quiz.groups(Levels.list[0]).map(g => [g.title, g.quizzes]), [["lessons 1 to 7", [1, 2, 3]], ["lessons 8 to 14", [4, 5, 6]], ["everything", [7]]]);
+for (const id of ["1", "7", "lesson-1.4", "lesson-15.1", "unit-6.1", "", undefined]) assert.equal(Quizzes.get(id), undefined);
 
-// A pretend level 2 opens when level 1's final exam is beaten, not before, and what was saved before levels still counts
+// What opens when. A pretend level 2 opens with the last final test, and what was saved before 0.5 opens nothing
 {
-  const real = [...Levels.list], saved = { finished: {}, beaten: {} };
+  const real = [...Levels.list], saved = { finished: {}, beaten: {} }, date = "2026-12-22";
   globalThis.Store = { finished: () => saved.finished, beaten: () => saved.beaten };
-  Levels.list.splice(0, Infinity, ...Levels.lay([{ name: "one", lessons: 14, quizzes: 7 }, { name: "two", lessons: 3, quizzes: 0 }, { name: "three", lessons: 2, quizzes: 0 }]));
+  const wait = id => Quiz.locked(Quizzes.get(id)), next = () => Quiz.suggest()?.id;
+  Levels.list.splice(0, Infinity, ...Levels.lay([{ name: "one", units: [3, 3, 3, 3, 2] }, { name: "two", units: [3] }, { name: "three", units: [2] }]));
   const [one, two, three] = Levels.list;
-  assert.deepEqual([two.lessons, two.quizzes], [[15, 16, 17], []]);
-  assert.equal(Levels.upNext(), 1);
-  for (const n of one.lessons) saved.finished[n] = "2026-12-22";
-  assert.deepEqual([Levels.upNext(), Levels.current(), Levels.isOpen(two)], [0, one, false]);
-  saved.beaten[6] = "2026-12-22";
+  assert.deepEqual([two.lessons, two.units[0].n], [[15, 16, 17], 6]);
+  assert.deepEqual([Levels.upNext(), next(), wait("lesson-1.1")], [1, undefined, "after lesson 1"]);
+  saved.finished[1] = date;
+  assert.deepEqual([wait("lesson-1.1"), wait("lesson-1.2"), next()], ["", "beat 1 first", "lesson-1.1"]);
+  saved.beaten["lesson-1.1"] = date;
+  assert.deepEqual([wait("lesson-1.2"), wait("lesson-1.3"), next()], ["", "beat 2 first", "lesson-1.2"]);
+  for (const n of [2, 3]) saved.finished[n] = date;
+  assert.deepEqual([wait("unit-1.1"), wait("unit-2.1"), next()], ["", "after lesson 6", "lesson-3.1"]);
+  for (const s of [1, 2, 3]) saved.beaten[`lesson-3.${s}`] = date;
+  assert.equal(next(), "unit-1.1");
+  for (const n of one.lessons) saved.finished[n] = date;
+  for (let n = 1; n <= 7; n++) saved.beaten[n] = date;
+  assert.deepEqual([Levels.upNext(), Levels.current(), Levels.isOpen(two), wait("final-1.1"), wait("final-1.2")], [0, one, false, "", "beat 1 first"]);
+  saved.beaten["final-1.2"] = date;
   assert.equal(Levels.isOpen(two), false);
-  saved.beaten[7] = "2026-12-22";
+  saved.beaten["final-1.3"] = date;
   assert.deepEqual([Levels.upNext(), Levels.current(), Levels.isOpen(three)], [15, two, false]);
-  for (const n of two.lessons) saved.finished[n] = "2026-12-22";
-  assert.equal(Levels.upNext(), 18);  // a level without quizzes opens the next one with its last lesson
+  for (const n of two.lessons) saved.finished[n] = date;
+  assert.equal(Levels.upNext(), 18);  // a level without a final test opens the next one with its last lesson
   Levels.list.splice(0, Infinity, ...real);
   delete globalThis.Store;
 }
@@ -144,4 +168,4 @@ for (const f of readdirSync(new URL("../js", import.meta.url))) for (const c of 
 
 // The version in the app is the newest one in the release log
 assert.equal(file("js/app.js").match(/VERSION = "(.+?)"/)[1], file("CHANGELOG.md").match(/^## (\S+)/m)[1]);
-console.log(`ok: ${Levels.list.length} level, ${list.length} lessons, ${list.map(l => l.steps.length).join(" ")} steps; ${Quizzes.list.length} quizzes`);
+console.log(`ok: ${Levels.list.length} level, ${list.length} lessons, ${list.map(l => l.steps.length).join(" ")} steps; ${sets.flatMap(s => s.steps).length} quizzes, ${asked.size} questions`);
