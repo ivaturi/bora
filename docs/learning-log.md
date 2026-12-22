@@ -2,6 +2,12 @@
 
 Tried, learned, next. Newest first.
 
+## 2026-12-22 · Sound
+
+- **Tried:** the phone's own Korean voice.
+- **Learned:** Abhi heard nothing at first. It worked after advice to turn off silent mode and turn the volume up; which of the two did it isn't known.
+- **Next:** say so in settings, and watch whether it happens again.
+
 ## 2026-12-22 · Mock-up of day 1
 
 - **Tried:** three letters and one whole word, first with which-one-is-it questions, then rebuilt around working things out.

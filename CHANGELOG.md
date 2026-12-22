@@ -2,6 +2,21 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the GitHub Release.
 
+## 0.1.1 · Letters or words (2026-12-22)
+
+**What's new for you**
+
+- The notebook can show everything, only the letters or only the words.
+- Settings says what to check when you hear nothing: silent mode and the volume.
+
+**What we're testing**
+
+- Do you go back to the notebook more when you can see just the letters?
+
+**Known gaps**
+
+- The notebook opens on everything each time you start the app.
+
 ## 0.1.0 · Week one of the alphabet (2026-12-22)
 
 **What's new for you**
