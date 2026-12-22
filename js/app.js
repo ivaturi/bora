@@ -1,6 +1,6 @@
 // Home, the list of days, the notebook, settings and the release log. Lessons are in lesson.js.
 (() => {
-  const VERSION = "0.1.2";
+  const VERSION = "0.1.3";
   // GitHub's template link for a token named Bora: gists read and write only, never expires.
   const TOKEN_URL = "https://github.com/settings/personal-access-tokens/new?name=Bora&description=Keeps+your+Bora+progress+in+a+private+gist&expires_in=none&gists=write";
   const app = document.getElementById("app");
@@ -19,7 +19,7 @@
       ? `<a class="start" href="#/day/${day}"><b>day ${day}</b><span>${started ? "carry on where you left off" : Lessons.days[day - 1].about}</span></a>
          ${Store.doneToday() && !started ? `<p class="note">That's today done. This one can wait until tomorrow, or not.</p>` : ""}`
       : `<div class="start"><b>week one, done</b><span>day ${ready + 1} is on its way. Any day is there to read again.</span></div>`;
-    app.innerHTML = `<div class="stage home"><h1>bora${Store.DEV ? ` <em>dev</em>` : ""}</h1><p class="note">learn to read Korean, five minutes a day</p>
+    app.innerHTML = `<div class="stage home"><h1><span lang="ko">보라</span> bora <small>purple${Store.DEV ? " · dev" : ""}</small></h1><p class="note">learn to read Korean, five minutes a day</p>
       ${main}<a class="quiet" href="#/days">all ${total} days</a></div>
       <nav class="bottom quietly"><a href="#/notebook">notebook</a><a href="#/settings">settings</a></nav>`;
   }

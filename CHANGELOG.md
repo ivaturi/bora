@@ -2,6 +2,20 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the GitHub Release.
 
+## 0.1.3 · Its own name in Hangul (2026-12-22)
+
+**What's new for you**
+
+- The front page shows the name as 보라, with bora and its meaning, purple, beside it.
+
+**What we're testing**
+
+- Does the name become something you read, rather than a logo?
+
+**Known gaps**
+
+- Lessons still say only bora at the top.
+
 ## 0.1.2 · The whole alphabet at a glance (2026-12-22)
 
 **What's new for you**
