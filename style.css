@@ -87,6 +87,9 @@ p a { text-decoration: underline; text-decoration-color: var(--accent); text-dec
 .days .n { font-size: .85rem; }
 .days .now, .days .past { color: var(--ink); }
 .lead { margin: 1rem 0 .4rem; color: var(--soft); }
+.filter { display: flex; gap: 1.8rem; margin-top: .4rem; }
+.filter button { min-height: 44px; color: var(--soft); }
+.filter [aria-pressed=true] { color: var(--ink); font-weight: 500; }
 .entry { margin-top: 1.8rem; }
 .entry h2 { display: flex; justify-content: space-between; gap: 1rem; font-size: .85rem; font-weight: 400; color: var(--soft); }
 .entry p { margin-top: .5rem; }
