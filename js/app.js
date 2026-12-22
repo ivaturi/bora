@@ -44,14 +44,15 @@
 
   // What you've learned in one level, newest first: all of it by lesson, or a plain list of the words. Letters are a chart
   // of the whole alphabet. As in Fika, the filter row stays at the bottom, in reach of the thumb, and starts on all.
-  // With several levels it also has the level, starting with the newest one you've learned something in.
+  // It also has the level, starting with the newest one you've learned something in. Locked levels are listed but can't be
+  // picked, and so is the level after the last one, which isn't written yet.
   let showing = "all", shelf = 0;
   const teachesLetters = level => level.lessons.some(n => Hangul.TAUGHT[n - 1]);
   function notebook() {
     const f = Store.finished(), done = Object.keys(f).map(Number).filter(n => n <= total).sort((a, b) => b - a);
     const met = new Set(done.map(n => Hangul.TAUGHT[n - 1]).join(""));
-    const levels = Levels.list.filter(level => level.lessons.some(n => f[n])), level = levels.find(l => l.n === shelf) || levels.at(-1);
-    const learned = level ? done.filter(n => level.lessons.includes(n)) : [];
+    const levels = Levels.list.filter(Levels.isOpen), level = levels.find(l => l.n === shelf) || levels.findLast(l => l.lessons.some(n => f[n])) || levels[0];
+    const learned = done.filter(n => level.lessons.includes(n));
     const words = n => Lessons.list[n - 1].words, count = lessons => { const n = lessons.flatMap(words).length; return `${n} ${n === 1 ? "word" : "words"}`; };
     const lead = text => `<p class="lead" role="status">${text}</p>`;
     const listed = words => `<ul class="words">${words.map(([w, means]) => `<li><button data-hear="${w}"><span lang="ko">${w}</span><small>${means}</small></button></li>`).join("")}</ul>`;
@@ -63,19 +64,19 @@
     };
     app.innerHTML = `<header class="top"><span>notebook</span>${close()}</header>
       ${showing === "letters" ? lead(`${met.size} of 40 letters`) + chart(met)
-        : !level ? lead("Nothing here yet. Letters and words gather here as you finish each lesson.")
+        : !learned.length ? lead("Nothing here yet. Letters and words gather here as you finish each lesson.")
         : `<section class="level">${Levels.heading(level, count(learned))}${showing === "all" ? learned.map(lesson).join("") : listed(learned.flatMap(words))}</section><p class="note">tap a word to hear it</p>`}
       <nav class="filter" aria-label="Show in the notebook">
-        ${levels.length > 1 ? `<label><span class="vh">Level</span><select id="shelf">${levels.map(l => `<option value="${l.n}" ${l === level ? "selected" : ""}>level ${l.n}</option>`).join("")}</select></label>` : ""}
+        <label><span class="vh">Level</span><select id="shelf">${[...Levels.list.map(l => l.n), Levels.list.length + 1].map(n => `<option value="${n}" ${n === level.n ? "selected" : ""} ${levels.some(l => l.n === n) ? "" : "disabled"}>level ${n}</option>`).join("")}</select></label>
         <div>${["all", "letters", "words"].map(k => `<button data-show="${k}" aria-pressed="${k === showing}"><span>${k}</span></button>`).join("")}</div></nav>`;
     const change = focus => { notebook(); scrollTo(0, 0); $(focus).focus({ preventScroll: true }); };
     app.querySelectorAll("[data-show]").forEach(b => b.onclick = () => {
       showing = b.dataset.show;
       // The letters belong to the level that teaches them, so asking for them goes there.
-      if (showing === "letters" && level && !teachesLetters(level)) shelf = levels.find(teachesLetters).n;
+      if (showing === "letters" && !teachesLetters(level)) shelf = levels.find(teachesLetters).n;
       change(`[data-show="${showing}"]`);
     });
-    if ($("#shelf")) $("#shelf").onchange = e => {
+    $("#shelf").onchange = e => {
       shelf = Number(e.target.value);
       if (showing === "letters" && !teachesLetters(levels.find(l => l.n === shelf))) showing = "all";
       change("#shelf");

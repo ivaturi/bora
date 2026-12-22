@@ -7,8 +7,8 @@ Newest first. Each entry carries the stakeholder summary that also goes in the G
 **What's new for you**
 
 - The 14 lessons and seven quizzes are now level 1, the alphabet. The front page, the lesson list, the notebook and the quizzes all say so.
-- The notebook is calmer: one line per lesson, and a tap opens its words. Words on its own is a plain list. The filters stay at the bottom, as in Fika.
-- Bora is ready for more levels. Passing a level's final exam will open the next one, and the notebook will let you pick a level.
+- The notebook is calmer: one line per lesson, and a tap opens its words. Words on its own is a plain list. The filters stay at the bottom, as in Fika, with the level beside them.
+- Bora is ready for more levels. Passing a level's final exam will open the next one.
 - Everything you've finished is still there.
 
 **What we're testing**
