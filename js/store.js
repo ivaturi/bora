@@ -1,5 +1,5 @@
 // Progress: this browser always, plus a private GitHub gist when a token is set (as in Fika and Fairbairn).
-// Stored shape: { finished: { "1": "YYYY-MM-DD" } }, the date each day was first finished. The notebook follows from it.
+// Stored shape: { finished: { "1": "YYYY-MM-DD" } }, the date each lesson was first finished. The notebook follows from it.
 // The step you left off at stays on this device only.
 // The dev site (/dev/) keeps its own record, its own token and its own gist file, so trying things never touches the real one.
 const Store = (() => {
@@ -14,10 +14,10 @@ const Store = (() => {
   const load = () => normal(read(KEY, null));
   const today = () => new Date().toLocaleDateString("sv-SE");  // YYYY-MM-DD, local
 
-  // Both devices' days, each with its earliest date, so neither can wipe the other.
+  // Both devices' lessons, each with its earliest date, so neither can wipe the other.
   function merge(a, b) {
     const finished = { ...normal(a).finished };
-    for (const [day, date] of Object.entries(normal(b).finished)) if (!finished[day] || date < finished[day]) finished[day] = date;
+    for (const [n, date] of Object.entries(normal(b).finished)) if (!finished[n] || date < finished[n]) finished[n] = date;
     return { finished };
   }
   const text = p => JSON.stringify(Object.entries(p.finished).sort((x, y) => x[0] - y[0]));
@@ -55,7 +55,7 @@ const Store = (() => {
     localStorage.setItem(GIST, id);
     const file = gist.files[FILE];
     const remote = normal(file ? JSON.parse(file.content || "{}") : null);
-    const merged = merge(load(), remote);  // read again here: a day may have been finished while waiting
+    const merged = merge(load(), remote);  // read again here: a lesson may have been finished while waiting
     write(KEY, merged);
     if (!file || text(merged) !== text(remote)) await gh("/gists/" + id, "PATCH", { files: files(merged) });
     localStorage.setItem(SYNCED, new Date().toISOString());
@@ -70,11 +70,11 @@ const Store = (() => {
     hasToken: () => !!token(),
     lastSync: () => localStorage.getItem(SYNCED),
     finished: () => load().finished,
-    doneToday: () => Object.values(load().finished).includes(today()),
-    stepIn(day) { const p = read(PLACE, {}); return p.day === day ? p.step : 0; },
-    leftAt(day, step) { write(PLACE, { day, step }); },
-    finish(day) {
-      write(KEY, merge(load(), { finished: { [day]: today() } }));
+    // The place was first saved when lessons were called days, so it keeps that name.
+    stepIn(n) { const p = read(PLACE, {}); return p.day === n ? p.step : 0; },
+    leftAt(n, step) { write(PLACE, { day: n, step }); },
+    finish(n) {
+      write(KEY, merge(load(), { finished: { [n]: today() } }));
       write(PLACE, {});
       sync().catch(() => {});
     },

@@ -1,6 +1,6 @@
 # Bora
 
-Learn to read Korean on the phone, five minutes a day. The first course is the alphabet: 40 letters in 14 days. *Bora* (보라) is Korean for purple.
+Learn to read Korean on the phone, five minutes at a time. The first course is the alphabet: 40 letters in 14 lessons. *Bora* (보라) is Korean for purple.
 
 Live at https://ivaturi.github.io/bora/. Static site: plain JS, no build step, progress in localStorage and, if you connect a token, a private GitHub gist.
 
@@ -13,9 +13,9 @@ Run locally: `python3 -m http.server` and open it in a browser. Test after any c
 
 ## How it's put together
 
-- `js/hangul.js`: which letters each day teaches, how they form blocks, how they sound.
+- `js/hangul.js`: which letters each lesson teaches, how they form blocks, how they sound.
 - `js/lessons.js`: the lessons, as data. The test checks that no step uses a letter before it has been taught.
-- `js/lesson.js` plays a lesson; `js/app.js` has home, the days, the notebook, settings and the release log.
+- `js/lesson.js` plays a lesson; `js/app.js` has home, the list of lessons, the notebook, settings and the release log.
 - `js/store.js`: progress and gist sync. `js/speech.js`: the phone's Korean voice.
 - `fonts/`: the Korean font holds only the characters the app shows. After adding lessons, run `tools/make-font.sh`.
 

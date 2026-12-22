@@ -2,6 +2,12 @@
 
 Tried, learned, next. Newest first.
 
+## 2026-12-22 · First lessons in use
+
+- **Tried:** 0.1, lessons 1 to 7, meant as one a day.
+- **Learned:** Abhi goes through several a day, so "day" was the wrong word and "wait until tomorrow" the wrong advice. The notebook got used and asked about most.
+- **Next:** 0.2, the whole alphabet. Then a quiz that makes Abhi think, rather than recall.
+
 ## 2026-12-22 · Sound
 
 - **Tried:** the phone's own Korean voice.
