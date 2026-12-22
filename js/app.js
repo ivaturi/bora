@@ -1,6 +1,6 @@
 // Home, the list of lessons, the notebook, settings, sync and versions. Lessons are in lesson.js, quizzes in quiz.js.
 (() => {
-  const VERSION = "0.5.1";
+  const VERSION = "0.5.2";
   // GitHub's template link for a token named Bora: gists read and write only, never expires.
   const TOKEN_URL = "https://github.com/settings/personal-access-tokens/new?name=Bora&description=Keeps+your+Bora+progress+in+a+private+gist&expires_in=none&gists=write";
   const app = document.getElementById("app");
@@ -158,7 +158,7 @@
     ).then(html => { if (location.hash === "#/versions") app.innerHTML = html; });
   }
 
-  const screens = { "": home, lessons, notebook, quizzes: () => Quiz.menu(app), settings, sync: () => syncScreen(), versions };
+  const screens = { "": home, lessons, notebook, quizzes: () => Quiz.menu(app), "quiz-info": () => Quiz.info(app), settings, sync: () => syncScreen(), versions };
   function route() {
     const [, name = "", arg] = location.hash.split("/"), n = Number(arg);
     scrollTo(0, 0);

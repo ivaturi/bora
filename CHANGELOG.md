@@ -2,6 +2,20 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the GitHub Release.
 
+## 0.5.2 · A quieter quiz page (2026-12-22)
+
+**What's new for you**
+
+- The quiz page is only the list now. Tap the information icon beside its name to read about the steps, the kinds of test and the colours.
+
+**What we're testing**
+
+- Is the list clear without its explanation underneath?
+
+**Known gaps**
+
+- None new.
+
 ## 0.5.1 · Quizzes at a glance (2026-12-22)
 
 **What's new for you**
