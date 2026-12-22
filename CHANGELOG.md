@@ -2,6 +2,20 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the GitHub Release.
 
+## 0.5.1 · Quizzes at a glance (2026-12-22)
+
+**What's new for you**
+
+- The quiz list uses Fika's colours. A ring is open and not done, amber is done with some missed, green is every question right on the first try. Locked ones are faint.
+
+**What we're testing**
+
+- Does one look at the list tell you what's done and what's left?
+
+**Known gaps**
+
+- Quizzes you beat before this version show amber, because the score wasn't kept. Take one again and get them all right to turn it green.
+
 ## 0.5.0 · Look, try, explain (2026-12-22)
 
 **What's new for you**

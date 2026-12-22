@@ -3,7 +3,7 @@
 @font-face { font-family: "Noto Sans KR"; font-weight: 300; font-display: swap; src: url("fonts/noto-sans-kr-300.woff2") format("woff2"); }
 @font-face { font-family: "Noto Sans KR"; font-weight: 700; font-display: swap; src: url("fonts/noto-sans-kr-700-letters.woff2") format("woff2"); unicode-range: U+3131-3163; }
 
-:root { color-scheme: light; --paper: #f6f5f1; --ink: #1b1b1b; --soft: #6f6d68; --faint: #a9a7a1; --ghost: #c8c6c0; --rule: #d9d7d1; --accent: #6a5089; }
+:root { color-scheme: light; --paper: #f6f5f1; --ink: #1b1b1b; --soft: #6f6d68; --faint: #a9a7a1; --ghost: #c8c6c0; --rule: #d9d7d1; --accent: #6a5089; --left: #f1e2c0; --held: #b4c8b5; }
 * { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
 body { background: var(--paper); color: var(--ink); font: 300 1rem/1.6 "Inter", "Noto Sans KR", -apple-system, "Helvetica Neue", sans-serif; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; touch-action: manipulation; }
@@ -111,12 +111,18 @@ p a { text-decoration: underline; text-decoration-color: var(--accent); text-dec
 .sets.final { margin: 0; }
 .sets.final li { grid-template-columns: minmax(0, 1fr) auto; }
 .sets.final .n:first-child { display: none; }
-.steps { display: flex; margin-right: -.9rem; }
-.steps > * { display: flex; align-items: center; justify-content: center; width: 44px; height: 48px; color: var(--ghost); }
-.steps i { font-style: normal; padding: 0 .2rem .1rem; border-bottom: 1px solid transparent; }
-.steps .now { color: var(--ink); }
-.steps .now i { border-color: var(--ink); }
-.steps .past { color: var(--accent); }
+.steps { display: flex; margin-right: -.4rem; }
+.steps > * { display: flex; align-items: center; justify-content: center; width: 44px; height: 48px; color: var(--faint); }
+/* As in Fika. Locked: a bare number. Open: a ring. Taken, with some missed: amber. All right: green. */
+.steps i, .key i { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border: 1px solid transparent; border-radius: 50%; font-style: normal; }
+.steps .open i, .key .open i { border-color: var(--soft); color: var(--ink); }
+.steps .some i, .key .some i { background: var(--left); color: var(--ink); }
+.steps .all i, .key .all i { background: var(--held); color: var(--ink); }
+.key { display: grid; grid-template-columns: auto auto; justify-content: space-between; gap: .5rem 1.2rem; list-style: none; margin-top: 1.2rem; font-size: .85rem; color: var(--soft); }
+.key li { display: flex; align-items: center; gap: .5rem; }
+.key i { flex: none; width: 16px; height: 16px; }
+.key .locked i { color: var(--faint); }
+.key + .note { margin: 1.2rem 0; }
 
 /* Home */
 .home { align-items: flex-start; text-align: left; }
