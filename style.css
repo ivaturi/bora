@@ -118,11 +118,14 @@ p a { text-decoration: underline; text-decoration-color: var(--accent); text-dec
 .steps .open i, .key .open i { border-color: var(--soft); color: var(--ink); }
 .steps .some i, .key .some i { background: var(--left); color: var(--ink); }
 .steps .all i, .key .all i { background: var(--held); color: var(--ink); }
-.key { display: grid; grid-template-columns: auto auto; justify-content: space-between; gap: .5rem 1.2rem; list-style: none; margin-top: 1.2rem; font-size: .85rem; color: var(--soft); }
+.key { display: grid; grid-template-columns: auto auto; justify-content: space-between; gap: .5rem 1.2rem; list-style: none; margin-top: .8rem; font-size: .85rem; color: var(--soft); }
 .key li { display: flex; align-items: center; gap: .5rem; }
 .key i { flex: none; width: 16px; height: 16px; }
 .key .locked i { color: var(--faint); }
-.key + .note { margin: 1.2rem 0; }
+.with-info { display: flex; align-items: center; }
+.top .with-info a { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; }
+.terms div { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: .8rem; margin-top: .6rem; font-size: .95rem; line-height: 1.5; }
+.terms dd { color: var(--soft); }
 
 /* Home */
 .home { align-items: flex-start; text-align: left; }

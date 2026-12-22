@@ -54,6 +54,22 @@ const Quiz = (() => {
     return locked(q) ? "locked" : "open";
   }
 
+  const INFO = `<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path d="M10 9v5M10 6v.1" stroke-width="1.4"/></svg>`;
+
+  // Behind the information icon: how the quizzes work, so the list itself can stay bare.
+  function info(app) {
+    const terms = rows => `<dl class="terms">${rows.map(([name, text]) => `<div><dt>${name}</dt><dd>${text}</dd></div>`).join("")}</dl>`;
+    app.innerHTML = `<header class="top"><span>about the quizzes</span><a href="#/quizzes">close</a></header>
+      <p class="section">three steps, each harder than the last</p>
+      ${terms([["1 · look", "Notice something, in the letters or in your own mouth."], ["2 · try", "Change it, and predict what happens."], ["3 · explain", "Use it on something new, and say why."]])}
+      <p class="section">three kinds</p>
+      ${terms([["lesson quiz", "4 questions on one lesson."], ["unit test", "6 questions on the lessons in a unit."], ["final test", "10 questions on the whole level. The last one opens the next level."]])}
+      <p class="section">what opens when</p>
+      <p class="small-print">Finish the lessons, and step 1 opens. Get three in four right on the first try, and the next step opens. You can take any quiz again.</p>
+      <p class="section">colours</p>
+      <ul class="key">${Object.entries(STATES).map(([state, label]) => `<li class="${state}"><i aria-hidden="true">${state === "locked" ? 1 : ""}</i>${label}</li>`).join("")}</ul>`;
+  }
+
   // The list: one line per lesson with its three quizzes, folded by unit, and the final tests at the end.
   function menu(app) {
     const beaten = Store.beaten();
@@ -67,7 +83,7 @@ const Quiz = (() => {
       return `<li class="${wait ? "" : "now"}"><span class="n">${set.kind === "lesson" ? set.n : ""}</span>${name}${wait ? `<span class="n">${wait}</span>` : `<span class="steps">${all.map(mark).join("")}</span>`}</li>`;
     };
     const count = sets => { const all = sets.flatMap(steps); return `${all.filter(q => beaten[q.id]).length} of ${all.length}`; };
-    app.innerHTML = `<header class="top"><span>quiz</span><a href="#/">close</a></header>
+    app.innerHTML = `<header class="top"><span class="with-info">quiz<a href="#/quiz-info" aria-label="About the quizzes">${INFO}</a></span><a href="#/">close</a></header>
       ${Levels.list.map(level => {
         const { units, final } = Quizzes.of(level), withSets = units.filter(u => u.sets.length);
         if (!withSets.length && !final) return "";
@@ -75,9 +91,7 @@ const Quiz = (() => {
         return Levels.section("quiz", level, count(Quizzes.setsOf(level)), withSets.map(u => `<details class="unit" ${Levels.fold(`unit${u.n}`, u === now)}>
           <summary><span>lessons ${u.lessons[0]} ${u.lessons.length > 2 ? "to" : "and"} ${u.lessons.at(-1)}</span><span class="n">${count(u.sets)}</span></summary><ul class="sets">${u.sets.map(row).join("")}</ul></details>`).join("")
           + (final ? `<ul class="sets final">${row(final)}</ul>` : ""));
-      }).join("")}
-      <ul class="key">${Object.entries(STATES).map(([state, label]) => `<li class="${state}"><i aria-hidden="true">${state === "locked" ? 1 : ""}</i>${label}</li>`).join("")}</ul>
-      <p class="note">1 is for looking closely, 2 for trying things out, 3 for explaining. Get three in four right on the first try, and the next one opens.</p>`;
+      }).join("")}`;
   }
 
   function open(app, { id, set, step: part, level, questions }) {
@@ -237,6 +251,6 @@ const Quiz = (() => {
     show();
   }
 
-  return { menu, open, locked, suggest, stateOf, tray, swap, reached };
+  return { menu, info, open, locked, suggest, stateOf, tray, swap, reached };
 })();
 if (typeof module !== "undefined") module.exports = Quiz;
