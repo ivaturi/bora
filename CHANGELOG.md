@@ -2,6 +2,20 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the GitHub Release.
 
+## 0.1.2 · The whole alphabet at a glance (2026-12-22)
+
+**What's new for you**
+
+- Letters in the notebook now shows all 40. The ones you've met are bold and purple with their sound; the rest stay faint until you get there.
+
+**What we're testing**
+
+- Does seeing what's left make you want the next lesson?
+
+**Known gaps**
+
+- The chart doesn't say which day a muted letter arrives.
+
 ## 0.1.1 · Letters or words (2026-12-22)
 
 **What's new for you**
