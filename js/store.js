@@ -1,6 +1,7 @@
 // Progress: this browser always, plus a private GitHub gist when a token is set (as in Fika and Fairbairn).
-// Stored shape: { finished: { "1": "YYYY-MM-DD" }, beaten: { "1": "YYYY-MM-DD" } }, the date each lesson was first finished
+// Stored shape: { finished: { "1": "YYYY-MM-DD" }, beaten: { "lesson-1.2": "YYYY-MM-DD" } }, the date each lesson was first finished
 // and each quiz first beaten. The notebook follows from it. Where you left off, in a lesson or a quiz, stays on this device only.
+// Before 0.5 there were seven quizzes, beaten under "1" to "7". Those dates are kept, but no longer count for anything.
 // The dev site (/dev/) keeps its own record, its own token and its own gist file, so trying things never touches the real one.
 const Store = (() => {
   const DEV = /\/dev\//.test(location.pathname);
@@ -21,7 +22,7 @@ const Store = (() => {
       for (const [n, date] of Object.entries(dates)) if (!all[kind][n] || date < all[kind][n]) all[kind][n] = date;
     return all;
   }
-  const text = p => JSON.stringify([p.finished, p.beaten].map(dates => Object.entries(dates).sort((x, y) => x[0] - y[0])));
+  const text = p => JSON.stringify([p.finished, p.beaten].map(dates => Object.entries(dates).sort((x, y) => x[0] < y[0] ? -1 : 1)));
 
   // ---- Gist ----
   const token = () => localStorage.getItem(TOKEN);

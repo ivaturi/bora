@@ -2,6 +2,27 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the GitHub Release.
 
+## 0.5.0 · Look, try, explain (2026-12-22)
+
+**What's new for you**
+
+- Every lesson has three short quizzes now: look closely, try things out, then explain. Beating one opens the next.
+- A unit test after every three lessons, in the same three steps. The last unit is lessons 13 and 14.
+- Three final tests at the end of the level. Beating the third one will open level 2.
+- A new kind of question: swap letters as long as you like, then say what you noticed.
+- The front page offers the quiz for the lesson you've just finished.
+- These take the place of the seven quizzes, so quizzes start afresh. Your lessons and notebook are untouched.
+
+**What we're testing**
+
+- Does a short quiz straight after a lesson help it stick?
+- Is each step harder than the one before, in a way you can feel?
+
+**Known gaps**
+
+- The questions stay the same when you go again; only the order of the answers changes.
+- When you explain something aloud, you judge yourself.
+
 ## 0.4.0 · Levels (2026-12-22)
 
 **What's new for you**

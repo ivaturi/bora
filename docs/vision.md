@@ -6,7 +6,7 @@ Agreed with Abhi on 2026-12-22, from a tappable mock-up of day 1. The persona is
 
 Bora teaches one person to read Korean on the phone, five minutes at a time. First the alphabet (40 letters, 14 lessons), then a wider vocabulary and more fluent reading. How is decided with Abhi once the 14 lessons are done.
 
-The course is in levels. Level 1 is the alphabet; beating its final exam opens level 2. Lesson numbers run on across levels, and each level counts its own quizzes. *(Levels: Abhi, 2026-12-22)*
+The course is in levels. Level 1 is the alphabet; beating its last final test opens level 2. Lesson and unit numbers run on across levels. *(Levels: Abhi, 2026-12-22)*
 
 **What it isn't:** a game, a vocabulary drill or a server app.
 
@@ -20,6 +20,16 @@ The course is in levels. Level 1 is the alphabet; beating its final exam opens l
 | Mistakes are part of learning; guide, don't correct | A wrong tap gets a question that leads to the right letter, never a cross |
 | Start from words you already know | Borrowed words first: banana, tomato, coffee |
 | Useful structures early | *Me too* in lesson 4, *one coffee* in lesson 6, *one coffee, please* in lesson 9 |
+
+## How it tests: the Feynman way
+
+Three quizzes for every lesson, three unit tests after every three lessons, and three final tests at the end of a level. Each set gets harder, and beating one opens the next. *(Abhi, 2026-12-22)*
+
+1. **Look.** Notice something, in the letters or in your own mouth.
+2. **Try.** Change it, and predict what happens.
+3. **Explain.** Use it on something new, and say why in your own words.
+
+Only the lessons themselves open a set; quizzes never hold up the next lesson. The bar is three in four right on the first try.
 
 ## Principles
 

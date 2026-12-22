@@ -1,6 +1,6 @@
 // Home, the list of lessons, the notebook, settings, sync and versions. Lessons are in lesson.js, quizzes in quiz.js.
 (() => {
-  const VERSION = "0.4.0";
+  const VERSION = "0.5.0";
   // GitHub's template link for a token named Bora: gists read and write only, never expires.
   const TOKEN_URL = "https://github.com/settings/personal-access-tokens/new?name=Bora&description=Keeps+your+Bora+progress+in+a+private+gist&expires_in=none&gists=write";
   const app = document.getElementById("app");
@@ -15,9 +15,10 @@
     const where = `<small>level ${level.n} · ${level.name}</small>`;
     const main = n
       ? `<a class="start" href="#/lesson/${n}">${where}<b>lesson ${n}</b><span>${started ? "carry on where you left off" : Lessons.list[n - 1].about}</span></a>`
-      : `<a class="start" href="#/quizzes">${where}<b>${level.read[0]}</b><span>${level.read[1]}${next ? ` The final exam opens level ${next.n}.` : ""}</span></a>`;
+      : `<a class="start" href="#/quizzes">${where}<b>${level.read[0]}</b><span>${level.read[1]}${next ? ` The final tests open level ${next.n}.` : ""}</span></a>`;
+    const quiz = Quiz.suggest(), name = quiz && (quiz.set.kind === "lesson" ? `quiz on lesson ${quiz.set.n}` : quiz.set.name);
     app.innerHTML = `<div class="stage home"><h1><span lang="ko">보라</span> bora <small>purple${Store.DEV ? " · dev" : ""}</small></h1><p class="note">learn to read Korean, five minutes at a time</p>
-      ${main}<a class="quiet" href="#/lessons">all ${total} lessons</a></div>
+      ${main}${quiz ? `<a class="quiet" href="#/quiz/${quiz.id}">${name}: ${Quizzes.STEPS[quiz.step - 1]}</a>` : ""}<a class="quiet" href="#/lessons">all ${total} lessons</a></div>
       <nav class="bottom quietly"><span><a href="#/notebook">notebook</a><a href="#/quizzes">quiz</a></span><a href="#/settings">settings</a></nav>`;
   }
 
@@ -157,12 +158,13 @@
     ).then(html => { if (location.hash === "#/versions") app.innerHTML = html; });
   }
 
-  const screens = { "": home, lessons, notebook, quizzes: () => Quiz.menu(app, when), settings, sync: () => syncScreen(), versions };
+  const screens = { "": home, lessons, notebook, quizzes: () => Quiz.menu(app), settings, sync: () => syncScreen(), versions };
   function route() {
     const [, name = "", arg] = location.hash.split("/"), n = Number(arg);
     scrollTo(0, 0);
     if (name === "lesson" && Lessons.list[n - 1] && (Store.finished()[n] || n === Levels.upNext())) return Lesson.open(app, n);
-    if (name === "quiz" && Quizzes.list[n - 1] && !Quiz.locked(n)) return Quiz.open(app, n);
+    const quiz = name === "quiz" && Quizzes.get(arg);
+    if (quiz && (Store.beaten()[quiz.id] || !Quiz.locked(quiz))) return Quiz.open(app, quiz);
     if (name === "quiz") return location.replace("#/quizzes");
     (screens[name] || home)();
   }
