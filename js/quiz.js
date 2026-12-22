@@ -33,22 +33,41 @@ const Quiz = (() => {
   function locked(n) {
     const { after } = Quizzes.list[n - 1], done = Store.finished();
     if (!Store.DEV && Lessons.list.slice(0, after).some((_, i) => !done[i + 1])) return `after lesson ${after}`;
-    return n > 1 && !Store.beaten()[n - 1] ? `beat quiz ${n - 1} first` : "";
+    return n > 1 && !Store.beaten()[n - 1] ? `beat ${Levels.quizName(n - 1)} first` : "";
+  }
+
+  // A level's quizzes under the lessons they cover: "lessons 1 to 7", "lessons 8 to 14", "everything".
+  function groups(level) {
+    const found = [];
+    let from = level.lessons[0], covered = 0;
+    for (const n of level.quizzes) {
+      const { after, final } = Quizzes.list[n - 1];
+      if (final) { found.push({ title: "everything", quizzes: [n] }); continue; }
+      if (after !== covered) {
+        if (covered) from = covered + 1;
+        found.push({ title: from === after ? `lesson ${from}` : `lessons ${from} to ${after}`, quizzes: [] });
+        covered = after;
+      }
+      found.at(-1).quizzes.push(n);
+    }
+    return found;
   }
 
   function menu(app, when) {
-    const beaten = Store.beaten(), groups = [["lessons 1 to 7", [1, 2, 3]], ["lessons 8 to 14", [4, 5, 6]], ["everything", [7]]];
+    const beaten = Store.beaten();
+    const row = (n, level) => {
+      const { about, final } = Quizzes.list[n - 1], wait = locked(n);
+      const text = `<span class="n">${final ? "" : level.quizzes.indexOf(n) + 1}</span><span>${final ? "final exam" : about}</span><span class="n">${beaten[n] ? when(beaten[n]) : wait || (Store.quizPlace(n).step ? "carry on" : "open")}</span>`;
+      return `<li class="${beaten[n] ? "past" : wait ? "" : "now"}">${wait ? `<div>${text}</div>` : `<a href="#/quiz/${n}">${text}</a>`}</li>`;
+    };
     app.innerHTML = `<header class="top"><span>quiz</span><a href="#/">close</a></header>
-      ${groups.map(([title, quizzes]) => `<section class="entry"><h2><span>${title}</span></h2><ol class="lessons">${quizzes.map(n => {
-        const { about, final } = Quizzes.list[n - 1], wait = locked(n);
-        const row = `<span class="n">${final ? "" : n}</span><span>${final ? "final exam" : about}</span><span class="n">${beaten[n] ? when(beaten[n]) : wait || (Store.quizPlace(n).step ? "carry on" : "open")}</span>`;
-        return `<li class="${beaten[n] ? "past" : wait ? "" : "now"}">${wait ? `<div>${row}</div>` : `<a href="#/quiz/${n}">${row}</a>`}</li>`;
-      }).join("")}</ol></section>`).join("")}
-      <p class="note">Get 8 of 10 right on the first try to open the next one. The final exam has 14 questions, one from every lesson.</p>`;
+      ${Levels.list.filter(level => level.quizzes.length).map(level => Levels.section("quiz", level, `${level.quizzes.filter(n => beaten[n]).length} of ${level.quizzes.length}`,
+        groups(level).map(({ title, quizzes }) => `<section class="entry"><h3><span>${title}</span></h3><ol class="lessons">${quizzes.map(n => row(n, level)).join("")}</ol></section>`).join(""))).join("")}
+      <p class="note">Get 8 of 10 right on the first try to open the next one. The final exam has a question from every lesson, and opens the next level.</p>`;
   }
 
   function open(app, n) {
-    const { questions, final } = Quizzes.list[n - 1], title = final ? "final exam" : `quiz ${n}`;
+    const { questions } = Quizzes.list[n - 1], level = Levels.ofQuiz(n), title = `level ${level.n} · ${Levels.quizName(n)}`;
     const $ = q => app.querySelector(q);
     let { step, missed } = Store.quizPlace(n);
     const miss = () => { if (!missed.includes(step)) missed.push(step); save(); };
@@ -158,12 +177,12 @@ const Quiz = (() => {
     }
 
     function result() {
-      const right = questions.length - missed.length, need = Quizzes.needed(n), won = right >= need, last = n === Quizzes.list.length;
+      const right = questions.length - missed.length, need = Quizzes.needed(n), won = right >= need, last = n === level.quizzes.at(-1), next = Levels.list[level.n];
       if (won) Store.beat(n);
       Store.quizLeftAt(n, 0, []);
       const text = !won ? `It takes ${need} to ${last ? "pass" : "open the next one"}. The ones you missed told you something, so go again while it's fresh.`
-        : last ? "You passed the final exam. Forty letters, from banana to Wi-Fi, and you worked most of it out yourself."
-        : locked(n + 1) ? `You beat it. Quiz ${n + 1} opens ${locked(n + 1)}.` : n + 1 === Quizzes.list.length ? "You beat it. Only the final exam is left." : `You beat it, and quiz ${n + 1} is open.`;
+        : last ? level.passed + (next ? ` Level ${next.n} is open.` : "")
+        : locked(n + 1) ? `You beat it. The next one opens ${locked(n + 1)}.` : Quizzes.list[n].final ? "You beat it. Only the final exam is left." : `You beat it, and ${Levels.quizName(n + 1)} is open.`;
       const onward = won && !last && !locked(n + 1);
       app.innerHTML = `${top}<div class="stage"><p class="sound">${right} of ${questions.length} on the first try.</p><p class="say">${text}</p></div>
         <nav class="bottom"><button class="back">all quizzes</button><button id="next">${onward ? "next quiz" : won ? "done" : "try again"}</button></nav>`;
@@ -173,6 +192,6 @@ const Quiz = (() => {
     show();
   }
 
-  return { menu, open, locked, tray, swap, reached };
+  return { menu, open, locked, groups, tray, swap, reached };
 })();
 if (typeof module !== "undefined") module.exports = Quiz;

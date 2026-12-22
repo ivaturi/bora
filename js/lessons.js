@@ -3,7 +3,7 @@
 // from ones you know), join (two letters become a block), under (a letter goes underneath a block), build (write it
 // from letters), phrase (write it from words), read (say it, then check), find (spot the word you can read),
 // menu (read every line), end. Sounds and "you'll read this in lesson …" are worked out in hangul.js.
-// `words` is what the notebook gathers once the lesson is done.
+// `title` names a lesson in the list when it has no new letters to show. `words` is what the notebook gathers once the lesson is done.
 const Lessons = (() => {
   const say = (title, text) => ({ kind: "say", title, text });
   const hook = (ko, text) => ({ kind: "hook", ko, text });
@@ -140,7 +140,7 @@ const Lessons = (() => {
       end("Nineteen letters, nearly half of them all.", "Next time there is nothing new. Only a menu, and you'll read every line.")
     ] },
 
-    { about: "a whole menu, nothing new",
+    { about: "a whole menu, nothing new", title: "a café menu",
       words: [["아이스 커피", "iced coffee"], ["코코아", "cocoa"], ["토스트", "toast"], ["피자", "pizza"], ["토스트 하나", "one toast"]],
       steps: [
       say("Nothing new today.", "You already have everything on this menu. A few blocks to warm up first."),
@@ -199,7 +199,7 @@ const Lessons = (() => {
       end("A sentence that works in any café.", "28 letters so far. Next time, blocks grow a third place:", "서울")
     ] },
 
-    { about: "a letter tucked underneath",
+    { about: "a letter tucked underneath", title: "letters underneath",
       words: [["산", "mountain"], ["눈", "snow, or an eye"], ["물", "water"], ["달", "moon"], ["김", "dried seaweed"], ["사람", "person"], ["김치", "kimchi"], ["강", "river"], ["안녕", "hi, to a friend"], ["라면", "instant noodles"], ["서울", "Seoul"], ["라면 하나 주세요", "one ramyeon, please"]],
       steps: [
       phrase("우유 하나 주세요", "Ask for one milk.", "Milk, one, please give me.", ["커피"]),
@@ -220,7 +220,7 @@ const Lessons = (() => {
       end("No new letters, only a new place to put them.", "Next time, the other letters go there too:", "한국")
     ] },
 
-    { about: "stop, and don't let go",
+    { about: "stop, and don't let go", title: "more underneath",
       words: [["밥", "rice, or a meal"], ["집", "house, home"], ["책", "book"], ["한국", "Korea"], ["옷", "clothes"], ["맛", "taste"], ["빛", "light"], ["낮", "daytime"], ["앞", "in front"], ["한글", "Hangul"], ["밥 하나 주세요", "one rice, please"]],
       steps: [
       build("안녕", "How would you say hi to a friend?", "The circle works twice here: silent on top, ng underneath."),
@@ -291,7 +291,7 @@ const Lessons = (() => {
       end("That's all 40 letters.", "Next time there is nothing new. Only a street in Seoul, starting underground:", "지하철")
     ] },
 
-    { about: "a street in Seoul, nothing new",
+    { about: "a street in Seoul, nothing new", title: "a street in Seoul",
       words: [["지하철", "subway"], ["출구", "exit"], ["화장실", "toilets"], ["은행", "bank"], ["약국", "pharmacy"], ["빵집", "bakery"], ["꽃집", "flower shop"], ["커피 하나 빵 하나 주세요", "one coffee, one bread, please"]],
       steps: [
       say("Nothing new today.", "Only a morning in Seoul. Every sign is made of things you already know, so take your time."),

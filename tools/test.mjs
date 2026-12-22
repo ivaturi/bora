@@ -7,6 +7,7 @@ const Hangul = globalThis.Hangul = require("../js/hangul.js");
 const { list } = globalThis.Lessons = require("../js/lessons.js");
 const { tray, wordTray, NUDGE } = require("../js/lesson.js");
 const Quizzes = globalThis.Quizzes = require("../js/quizzes.js");
+const Levels = globalThis.Levels = require("../js/levels.js");
 const Quiz = require("../js/quiz.js");
 const file = path => readFileSync(new URL("../" + path, import.meta.url), "utf8");
 
@@ -27,15 +28,16 @@ assert.equal(new Set(Hangul.TAUGHT.join("")).size, 40);
 assert.deepEqual([...Hangul.CHART.map(c => c[1]).join("")].sort(), [...Hangul.TAUGHT.join("")].sort());
 
 // Lessons: only letters already taught, and every new letter introduced in its lesson
-list.forEach(({ steps, words, about }, i) => {
-  const lesson = i + 1, met = new Set(Hangul.known(i));
+list.forEach(({ steps, words, about, title }, i) => {
+  const lesson = i + 1, teaches = Hangul.TAUGHT[i] || "", met = new Set(Hangul.known(i));
   assert.ok(about && words.length, `lesson ${lesson} needs a line and words`);
+  assert.ok(teaches || title, `lesson ${lesson} has no letters to show in the list, so it needs a title`);
   const usable = w => [...Hangul.letters(w)].every(l => met.has(l)) && Hangul.lessonOf(w) <= lesson;
   const seen = new Set();
   steps.forEach((s, n) => {
     const at = `lesson ${lesson}, step ${n + 1} (${s.kind})`;
     if (s.kind === "combine") for (const l of s.from) assert.ok(met.has(l), `${at}: ${l} isn't met yet`);
-    if (["meet", "combine"].includes(s.kind)) { assert.ok(Hangul.TAUGHT[i].includes(s.ko), `${at}: ${s.ko} isn't taught here`); met.add(s.ko); }
+    if (["meet", "combine"].includes(s.kind)) { assert.ok(teaches.includes(s.ko), `${at}: ${s.ko} isn't taught here`); met.add(s.ko); }
     if (["join", "under", "build", "phrase", "read"].includes(s.kind)) { assert.ok(usable(s.ko), `${at}: ${s.ko} can't be read yet`); assert.ok(s.ask && s.text, at); }
     if (s.kind === "join") assert.equal(Hangul.letters(s.ko).length, 2, at);
     if (s.kind === "under") assert.ok(s.ko.length === 1 && Hangul.split(s.ko).end, at);
@@ -58,7 +60,7 @@ list.forEach(({ steps, words, about }, i) => {
     if (s.kind === "end" && s.ko) assert.ok(!Hangul.TAUGHT[lesson] && lesson !== 9 && lesson !== 10 || Hangul.lessonOf(s.ko) === lesson + 1, `${at}: ${s.ko} isn't next`);
     for (const w of [s.ko, s.right, ...(s.items || []).map(x => x[0])]) if (w) seen.add(w);
   });
-  for (const l of Hangul.TAUGHT[i]) assert.ok(met.has(l), `lesson ${lesson} never introduces ${l}`);
+  for (const l of teaches) assert.ok(met.has(l), `lesson ${lesson} never introduces ${l}`);
   assert.equal(steps.at(-1).kind, "end");
   for (const [w, means] of words) assert.ok(seen.has(w) && means, `lesson ${lesson} notebook: ${w} isn't in the lesson`);
 });
@@ -74,7 +76,7 @@ assert.equal(typed("ㄱㅏㄴ", false), "가ㄴ");
 // Quizzes: every Korean letter was taught in the lessons a quiz follows, and every question can be answered
 Quizzes.list.forEach(({ after, questions, final, about }, i) => {
   assert.ok(about);
-  assert.equal(questions.length, final ? 14 : 10);
+  if (final) assert.ok(questions.length >= 10); else assert.equal(questions.length, 10);
   const taught = Hangul.known(after);
   questions.forEach((q, k) => {
     const at = `quiz ${i + 1}, question ${k + 1} (${q.kind})`;
@@ -104,10 +106,42 @@ Quizzes.list.forEach(({ after, questions, final, about }, i) => {
 });
 assert.deepEqual([1, 7].map(Quizzes.needed), [8, 12]);
 
+// Levels: every lesson and quiz belongs to one, and each level's last quiz is its only final exam
+assert.deepEqual(Levels.list.flatMap(l => l.lessons), list.map((_, i) => i + 1));
+assert.deepEqual(Levels.list.flatMap(l => l.quizzes), Quizzes.list.map((_, i) => i + 1));
+for (const { name, lessons, quizzes, read, passed } of Levels.list) {
+  assert.ok(name && lessons.length && read.length === 2 && passed);
+  quizzes.forEach((n, i) => {
+    assert.equal(!!Quizzes.list[n - 1].final, i === quizzes.length - 1, `quiz ${n}`);
+    assert.ok(lessons.includes(Quizzes.list[n - 1].after), `quiz ${n} follows a lesson of another level`);
+  });
+}
+assert.deepEqual(Quiz.groups(Levels.list[0]).map(g => [g.title, g.quizzes]), [["lessons 1 to 7", [1, 2, 3]], ["lessons 8 to 14", [4, 5, 6]], ["everything", [7]]]);
+
+// A pretend level 2 opens when level 1's final exam is beaten, not before, and what was saved before levels still counts
+{
+  const real = [...Levels.list], saved = { finished: {}, beaten: {} };
+  globalThis.Store = { finished: () => saved.finished, beaten: () => saved.beaten };
+  Levels.list.splice(0, Infinity, ...Levels.lay([{ name: "one", lessons: 14, quizzes: 7 }, { name: "two", lessons: 3, quizzes: 0 }, { name: "three", lessons: 2, quizzes: 0 }]));
+  const [one, two, three] = Levels.list;
+  assert.deepEqual([two.lessons, two.quizzes], [[15, 16, 17], []]);
+  assert.equal(Levels.upNext(), 1);
+  for (const n of one.lessons) saved.finished[n] = "2026-12-22";
+  assert.deepEqual([Levels.upNext(), Levels.current(), Levels.isOpen(two)], [0, one, false]);
+  saved.beaten[6] = "2026-12-22";
+  assert.equal(Levels.isOpen(two), false);
+  saved.beaten[7] = "2026-12-22";
+  assert.deepEqual([Levels.upNext(), Levels.current(), Levels.isOpen(three)], [15, two, false]);
+  for (const n of two.lessons) saved.finished[n] = "2026-12-22";
+  assert.equal(Levels.upNext(), 18);  // a level without quizzes opens the next one with its last lesson
+  Levels.list.splice(0, Infinity, ...real);
+  delete globalThis.Store;
+}
+
 // The font holds every Korean character the app shows
 const chars = file("fonts/chars.txt");
 for (const f of readdirSync(new URL("../js", import.meta.url))) for (const c of file("js/" + f).match(/[ㄱ-ㅣ가-힣]/g) || []) assert.ok(chars.includes(c), `font lacks ${c}: run tools/make-font.sh`);
 
 // The version in the app is the newest one in the release log
 assert.equal(file("js/app.js").match(/VERSION = "(.+?)"/)[1], file("CHANGELOG.md").match(/^## (\S+)/m)[1]);
-console.log(`ok: ${list.length} lessons, ${list.map(l => l.steps.length).join(" ")} steps; ${Quizzes.list.length} quizzes`);
+console.log(`ok: ${Levels.list.length} level, ${list.length} lessons, ${list.map(l => l.steps.length).join(" ")} steps; ${Quizzes.list.length} quizzes`);

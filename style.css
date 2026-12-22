@@ -106,6 +106,7 @@ p a { text-decoration: underline; text-decoration-color: var(--accent); text-dec
 .home h1 span { font-size: 1.9rem; line-height: 1.3; color: var(--accent); }
 .home h1 small { font-size: 1.05rem; font-weight: 300; color: var(--soft); }
 .start { display: block; margin: 3.2rem 0 1.2rem; }
+.start small { display: block; margin-bottom: .3rem; font-size: .95rem; color: var(--soft); }
 .start b { display: block; font-size: 3.4rem; font-weight: 300; line-height: 1.15; }
 .start span { display: block; margin-top: .5rem; color: var(--soft); }
 .home .quiet { margin-top: 1.4rem; padding: .7rem 0; }
@@ -118,24 +119,49 @@ p a { text-decoration: underline; text-decoration-color: var(--accent); text-dec
 .lessons .n { font-size: .85rem; }
 .lessons .now, .lessons .past { color: var(--ink); }
 .lead { margin: 1rem 0 .4rem; color: var(--soft); }
-.filter { display: flex; gap: 1.8rem; margin-top: .4rem; }
-.filter button { min-height: 44px; color: var(--soft); }
-.filter [aria-pressed=true] { color: var(--ink); font-weight: 500; }
+/* The notebook's filters, as in Fika: a row that stays at the bottom */
+.filter { position: sticky; bottom: 0; display: flex; justify-content: space-between; align-items: center; margin: auto -1.75rem calc(-1rem - env(safe-area-inset-bottom)); padding: .5rem 1.75rem calc(.7rem + env(safe-area-inset-bottom)); background: var(--paper); border-top: 1px solid var(--rule); font-size: .95rem; color: var(--soft); }
+.filter div { display: flex; margin-right: -1rem; }
+.filter button { min-height: 44px; padding: 0 1rem; }
+.filter button span { padding-bottom: .2rem; border-bottom: 1px solid transparent; }
+.filter [aria-pressed=true] { color: var(--ink); }
+.filter [aria-pressed=true] span { border-color: var(--ink); }
+/* 16px, or iPhones zoom in on it */
+.filter select { min-height: 44px; padding-right: 1rem; border: 0; border-radius: 0; font: inherit; font-size: 1rem; color: var(--ink); cursor: pointer; -webkit-appearance: none; appearance: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='6' fill='none' stroke='%236f6d68'%3E%3Cpath d='M1 1l3.5 3.5L8 1'/%3E%3C/svg%3E") no-repeat right center; }
+.words button, .gathered summary { scroll-margin-bottom: 5rem; }
+/* A level: a heading, and what belongs to it underneath */
+.level { margin-top: 1rem; }
+.level-top { display: flex; align-items: center; gap: 1rem; min-height: 44px; }
+.level-top h2 { font-size: 1.05rem; font-weight: 400; }
+.level-top span { margin-left: auto; text-align: right; font-size: .85rem; color: var(--soft); }
+summary.level-top { cursor: pointer; list-style: none; }
+summary.level-top::-webkit-details-marker { display: none; }
+summary.level-top::after { content: "+"; width: .7rem; text-align: center; color: var(--soft); }
+[open] > summary.level-top::after { content: "–"; }
+.level.ahead h2 { font-weight: 300; color: var(--soft); }
+.level .entry { margin-top: .9rem; }
+.level .entry + .entry { margin-top: 1.8rem; }
+.level + .note { margin: 1.6rem 0; }
 .entry { margin-top: 1.8rem; }
-.entry h2 { display: flex; justify-content: space-between; gap: 1rem; font-size: .85rem; font-weight: 400; color: var(--soft); }
+.entry h2, .entry h3 { display: flex; justify-content: space-between; gap: 1rem; font-size: .85rem; font-weight: 400; color: var(--soft); }
 .entry p { margin-top: .5rem; }
-.letters { display: flex; flex-wrap: wrap; gap: .4rem 1.8rem; list-style: none; margin-top: .4rem; }
-.letters li { display: flex; align-items: baseline; gap: .4rem; }
-.letters span { font-size: 2rem; color: var(--accent); }
+.gathered summary { display: grid; grid-template-columns: 1.9rem minmax(0, 1fr) auto .7rem; gap: .5rem; align-items: center; min-height: 48px; cursor: pointer; list-style: none; }
+.gathered summary::-webkit-details-marker { display: none; }
+.gathered summary::after { content: "+"; text-align: center; color: var(--soft); }
+.gathered[open] summary::after { content: "–"; }
+.gathered .n { font-size: .85rem; color: var(--soft); }
+.gathered .new { color: var(--accent); }
+.gathered .words { margin: 0 0 1rem; padding-left: 2.4rem; }
+.gathered .words button { font-size: 1.2rem; }
 .chart { display: grid; grid-template-columns: repeat(5, 1fr); gap: .5rem 0; list-style: none; margin-top: .3rem; }
 .chart li { position: relative; display: flex; flex-direction: column; align-items: center; width: 2.4rem; min-height: 4.1rem; }
 .chart span { font-size: 2rem; font-weight: 700; line-height: 1.3; color: var(--accent); }
 .chart small { font-size: .85rem; line-height: 1.3; color: var(--soft); }
 .chart .ahead span { font-weight: 300; color: var(--rule); }
 .words { list-style: none; }
-.words button { display: flex; justify-content: space-between; align-items: center; gap: 1rem; width: 100%; min-height: 44px; font-size: 1.35rem; text-align: left; }
-.words small, .letters small { font-size: .95rem; color: var(--soft); }
-.words + .note, .entry + .note { margin: 1.6rem 0; }
+.words button { display: flex; justify-content: space-between; align-items: center; gap: 1rem; width: 100%; min-height: 44px; font-size: 1.35rem; text-align: left; word-break: keep-all; }
+.words small { text-align: right; font-size: .95rem; color: var(--soft); }
 /* Settings, sync and versions, as in Fika */
 .section { margin-top: 1.8rem; font-size: .82rem; letter-spacing: .03em; font-weight: 400; color: var(--soft); }
 .rows { list-style: none; }
