@@ -6,7 +6,7 @@ Newest first. Each entry carries the stakeholder summary that also goes in the G
 
 **What's new for you**
 
-- Letters in the notebook now shows all 40. The ones you've met are purple with their sound; the rest are muted until you get there.
+- Letters in the notebook now shows all 40. The ones you've met are bold and purple with their sound; the rest stay faint until you get there.
 
 **What we're testing**
 
