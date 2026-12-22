@@ -1,0 +1,125 @@
+@font-face { font-family: "Inter"; font-weight: 100 900; font-display: swap; src: url("fonts/inter-latin-wght-normal.woff2") format("woff2"); }
+/* Only the Korean the app shows: see tools/make-font.sh */
+@font-face { font-family: "Noto Sans KR"; font-weight: 300; font-display: swap; src: url("fonts/noto-sans-kr-300.woff2") format("woff2"); }
+
+:root { color-scheme: light; --paper: #f6f5f1; --ink: #1b1b1b; --soft: #6f6d68; --ghost: #c8c6c0; --rule: #d9d7d1; --accent: #6a5089; }
+* { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
+body { background: var(--paper); color: var(--ink); font: 300 1rem/1.6 "Inter", "Noto Sans KR", -apple-system, "Helvetica Neue", sans-serif; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; touch-action: manipulation; }
+a { color: inherit; text-decoration: none; }
+p a { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: .3em; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+[lang=ko] { font-family: "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; font-weight: 300; }
+#app { max-width: 34rem; min-height: 100vh; min-height: 100dvh; margin: 0 auto; display: flex; flex-direction: column;
+  padding: calc(1rem + env(safe-area-inset-top)) 1.75rem calc(1rem + env(safe-area-inset-bottom)); }
+
+/* Frame: a quiet line at the top, one thing in the middle, the way on at the bottom right */
+.top { display: flex; justify-content: space-between; align-items: center; min-height: 44px; font-size: .85rem; color: var(--soft); }
+.top a { padding: .7rem 0 .7rem 1rem; }
+.top a:first-child { padding-left: 0; padding-right: 1rem; }
+.ticks { display: flex; gap: .3rem; }
+.ticks i { flex: 1; height: 1px; background: var(--rule); }
+.ticks i.on { background: var(--ink); }
+.stage { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 1rem 0; }
+.bottom { display: flex; justify-content: space-between; align-items: center; min-height: 48px; }
+.bottom button { min-height: 48px; min-width: 64px; font-size: 1.05rem; font-weight: 400; text-align: left; }
+.bottom #next { text-align: right; }
+.bottom .back { color: var(--soft); font-weight: 300; }
+.bottom.quietly a { padding: .7rem 0; font-size: .95rem; color: var(--soft); }
+
+/* Lesson: the Korean is the picture, everything else stays small */
+.glyph { font-size: min(11rem, 30vh); line-height: 1.15; }
+.glyph.new { color: var(--accent); }
+.word { font-size: min(5.6rem, 24vw); line-height: 1.2; }
+.word.long { font-size: min(3.6rem, 14vw); }
+.sound, .say, .ask { text-wrap: balance; }
+.sound { font-size: 1.9rem; line-height: 1.3; margin-top: .6rem; }
+.say { margin-top: .7rem; max-width: 19rem; font-size: 1.05rem; color: var(--soft); }
+.ask { max-width: 19rem; margin-bottom: 1rem; font-size: 1.35rem; line-height: 1.4; }
+.ask span { white-space: nowrap; }
+.later { transition: opacity .35s; }
+.later.hide { opacity: 0; pointer-events: none; }
+.hear { margin-top: .6rem; min-height: 44px; padding: 0 1rem; font-size: .95rem; color: var(--soft); text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: .35em; }
+.mouth { width: auto; max-width: 62vw; height: min(13rem, 25vh); }
+.tongue { stroke: var(--accent); }
+.mouth + .glyph { font-size: min(8rem, 19vh); }
+
+/* Two letters slide together, side by side or one under the other, and become one block */
+.join { position: relative; width: 100%; height: min(13rem, 27vh); font-size: min(9rem, 23vh); line-height: 1; }
+.join span { position: absolute; top: 50%; left: 50%; transition: transform .55s ease-in-out, opacity .25s .4s; }
+.join .a { transform: translate(-125%, -50%); }
+.join .b { transform: translate(25%, -50%); }
+.join .ab { transform: translate(-50%, -50%); opacity: 0; }
+.join.done .a { transform: translate(-65%, -50%); opacity: 0; }
+.join.done .b { transform: translate(-35%, -50%); opacity: 0; }
+.join.under.done .a { transform: translate(-50%, -65%); }
+.join.under.done .b { transform: translate(-50%, -35%); }
+.join.done .ab { opacity: 1; }
+
+.built { min-height: 1.2em; }
+.hint { min-height: 3.4rem; }
+.tray { display: grid; grid-template-columns: repeat(auto-fit, minmax(3.6rem, 4.4rem)); justify-content: center; align-content: center; gap: .6rem; width: 100%; max-width: 20rem; min-height: 9.4rem; margin-top: .4rem; }
+.tray [data-letter] { height: 4.4rem; border: 1px solid var(--ghost); font-size: 2.2rem; line-height: 1; }
+.tray [data-letter]:active { border-color: var(--accent); color: var(--accent); }
+.tray .hear { grid-column: 1 / -1; align-self: start; margin: 0 auto; }
+
+.menu { width: 100%; max-width: 19rem; list-style: none; }
+.menu button { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; width: 100%; padding: .7rem 0; font-size: 2.1rem; line-height: 1.4; text-align: left; }
+.menu.small button { padding: .45rem 0; font-size: 1.55rem; }
+.menu small { font-size: 1rem; color: var(--soft); text-align: right; }
+.menu .out { color: var(--soft); }
+.menu .right span { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: .3em; }
+
+/* Home */
+.home { align-items: flex-start; text-align: left; }
+.home h1 { font-size: 1.05rem; font-weight: 500; }
+.home h1 em { font-style: normal; font-weight: 300; color: var(--accent); }
+.start { display: block; margin: 3.2rem 0 1.2rem; }
+.start b { display: block; font-size: 3.4rem; font-weight: 300; line-height: 1.15; }
+.start span { display: block; margin-top: .5rem; color: var(--soft); }
+.home .quiet { margin-top: 1.4rem; padding: .7rem 0; }
+.quiet { font-size: .95rem; color: var(--soft); }
+.note { font-size: .95rem; color: var(--soft); }
+
+/* Lists: plain text, left aligned, no rules */
+.days { width: 100%; list-style: none; margin: .6rem 0 1.2rem; color: var(--soft); }
+.days a, .days div { display: grid; grid-template-columns: 1.9rem minmax(0, 1fr) auto; gap: .5rem; align-items: center; min-height: 44px; }
+.days .n { font-size: .85rem; }
+.days .now, .days .past { color: var(--ink); }
+.lead { margin: 1rem 0 .4rem; color: var(--soft); }
+.entry { margin-top: 1.8rem; }
+.entry h2 { display: flex; justify-content: space-between; gap: 1rem; font-size: .85rem; font-weight: 400; color: var(--soft); }
+.entry p { margin-top: .5rem; }
+.letters { display: flex; flex-wrap: wrap; gap: .4rem 1.8rem; list-style: none; margin-top: .4rem; }
+.letters li { display: flex; align-items: baseline; gap: .4rem; }
+.letters span { font-size: 2rem; color: var(--accent); }
+.words { list-style: none; }
+.words button { display: flex; justify-content: space-between; align-items: center; gap: 1rem; width: 100%; min-height: 44px; font-size: 1.35rem; text-align: left; }
+.words small, .letters small { font-size: .95rem; color: var(--soft); }
+.words + .note, .entry + .note { margin: 1.6rem 0; }
+.news { padding-left: 1.1rem; margin-top: .4rem; }
+.news li { margin-top: .3rem; }
+.line { display: flex; justify-content: space-between; align-items: center; min-height: 44px; }
+.line span:last-child { color: var(--soft); }
+.actions { display: flex; gap: 1.8rem; margin-top: .4rem; }
+.actions button { min-height: 44px; font-weight: 400; text-align: left; }
+.actions button:not(.quiet) { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: .35em; }
+.actions .quiet { font-weight: 300; }
+button:disabled { color: var(--soft); cursor: default; }
+#token { width: 100%; min-height: 48px; margin-top: .8rem; padding: 0; border: 0; border-bottom: 1px solid var(--ghost); border-radius: 0; background: none; color: inherit; font: inherit; }
+#token:focus { outline: 0; border-color: var(--accent); }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); border: 0; }
+.message:empty { display: none; }
+@media (prefers-reduced-motion: reduce) { .later, .join span { transition: none; } }
+
+/* Small phones: keep each step on one screen */
+@media (max-height: 640px) {
+  .stage { padding: .3rem 0; }
+  .ask { font-size: 1.2rem; margin-bottom: .5rem; }
+  .word { font-size: 4rem; }
+  .word.long { font-size: 2.6rem; }
+  .hint { min-height: 3rem; margin-top: .3rem; line-height: 1.45; }
+  .tray { min-height: 8rem; gap: .5rem; }
+  .tray [data-letter] { height: 3.7rem; }
+  .join { height: 24vh; }
+}

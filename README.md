@@ -1,0 +1,27 @@
+# Bora
+
+Learn to read Korean on the phone, five minutes a day. The first course is the alphabet: 40 letters in 14 days. *Bora* (보라) is Korean for purple.
+
+Live at https://ivaturi.github.io/bora/. Static site: plain JS, no build step, progress in localStorage and, if you connect a token, a private GitHub gist.
+
+- [Vision, principles and persona](docs/vision.md)
+- [Learning log](docs/learning-log.md)
+- [Ideas parking lot](docs/ideas.md)
+- [Changelog](CHANGELOG.md)
+
+Run locally: `python3 -m http.server` and open it in a browser. Test after any change: `node tools/test.mjs`.
+
+## How it's put together
+
+- `js/hangul.js`: which letters each day teaches, how they form blocks, how they sound.
+- `js/lessons.js`: the lessons, as data. The test checks that no step uses a letter before it has been taught.
+- `js/lesson.js` plays a lesson; `js/app.js` has home, the days, the notebook, settings and the release log.
+- `js/store.js`: progress and gist sync. `js/speech.js`: the phone's Korean voice.
+- `fonts/`: the Korean font holds only the characters the app shows. After adding lessons, run `tools/make-font.sh`.
+
+## Branches
+
+- **main** is live, at the site's root. **dev** is for trying things first, at `/dev/`, with its own data and its own gist file.
+- A push to either branch rebuilds both.
+
+MIT, see [LICENSE](LICENSE). The fonts have their own licences, in `fonts/`.

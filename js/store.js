@@ -1,0 +1,89 @@
+// Progress: this browser always, plus a private GitHub gist when a token is set (as in Fika and Fairbairn).
+// Stored shape: { finished: { "1": "YYYY-MM-DD" } }, the date each day was first finished. The notebook follows from it.
+// The step you left off at stays on this device only.
+// The dev site (/dev/) keeps its own record, its own token and its own gist file, so trying things never touches the real one.
+const Store = (() => {
+  const DEV = /\/dev\//.test(location.pathname);
+  const NS = DEV ? "bora.dev." : "bora.";
+  const KEY = NS + "progress.v1", PLACE = NS + "place.v1", TOKEN = NS + "gist.token", GIST = NS + "gist.id", SYNCED = NS + "synced";
+  const FILE = DEV ? "bora-dev-progress.json" : "bora-progress.json";
+
+  const read = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch (e) { return fallback; } };
+  const write = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {} };
+  const normal = p => ({ finished: { ...(p && p.finished) } });
+  const load = () => normal(read(KEY, null));
+  const today = () => new Date().toLocaleDateString("sv-SE");  // YYYY-MM-DD, local
+
+  // Both devices' days, each with its earliest date, so neither can wipe the other.
+  function merge(a, b) {
+    const finished = { ...normal(a).finished };
+    for (const [day, date] of Object.entries(normal(b).finished)) if (!finished[day] || date < finished[day]) finished[day] = date;
+    return { finished };
+  }
+  const text = p => JSON.stringify(Object.entries(p.finished).sort((x, y) => x[0] - y[0]));
+
+  // ---- Gist ----
+  const token = () => localStorage.getItem(TOKEN);
+  async function gh(path, method = "GET", body) {
+    const fail = (status, message) => Object.assign(new Error(message), { status, method });
+    let res;
+    try {
+      res = await fetch("https://api.github.com" + path, { method, cache: "no-store", body: body && JSON.stringify(body),
+        headers: { Authorization: "Bearer " + token(), Accept: "application/vnd.github+json" } });
+    } catch (e) { throw fail(0, "offline"); }
+    if (!res.ok) throw fail(res.status, "GitHub " + res.status);
+    return res.json();
+  }
+  const files = p => ({ [FILE]: { content: JSON.stringify(p, null, 2) } });
+
+  async function findGist() {
+    for (let page = 1; page <= 10; page++) {
+      const list = await gh(`/gists?per_page=100&page=${page}`);
+      const hit = list.find(g => g.files[FILE]);
+      if (hit) return hit.id;
+      if (list.length < 100) return null;
+    }
+    return null;
+  }
+
+  async function pullMergePush() {
+    let id = localStorage.getItem(GIST) || await findGist();
+    if (!id) id = (await gh("/gists", "POST", { description: DEV ? "Bora dev progress" : "Bora progress", public: false, files: files(load()) })).id;
+    let gist;
+    try { gist = await gh("/gists/" + id); }
+    catch (e) { if (e.status === 404) localStorage.removeItem(GIST); throw e; }  // deleted: look again next time
+    localStorage.setItem(GIST, id);
+    const file = gist.files[FILE];
+    const remote = normal(file ? JSON.parse(file.content || "{}") : null);
+    const merged = merge(load(), remote);  // read again here: a day may have been finished while waiting
+    write(KEY, merged);
+    if (!file || text(merged) !== text(remote)) await gh("/gists/" + id, "PATCH", { files: files(merged) });
+    localStorage.setItem(SYNCED, new Date().toISOString());
+  }
+
+  // One sync at a time, so two can't each create a gist.
+  let last = Promise.resolve();
+  const sync = () => last = last.catch(() => {}).then(() => token() ? pullMergePush() : undefined);
+
+  return {
+    DEV, merge, sync,
+    hasToken: () => !!token(),
+    lastSync: () => localStorage.getItem(SYNCED),
+    finished: () => load().finished,
+    doneToday: () => Object.values(load().finished).includes(today()),
+    stepIn(day) { const p = read(PLACE, {}); return p.day === day ? p.step : 0; },
+    leftAt(day, step) { write(PLACE, { day, step }); },
+    finish(day) {
+      write(KEY, merge(load(), { finished: { [day]: today() } }));
+      write(PLACE, {});
+      sync().catch(() => {});
+    },
+    async connect(value) {
+      localStorage.setItem(TOKEN, value.trim());
+      localStorage.removeItem(GIST);
+      try { await sync(); }
+      catch (e) { localStorage.removeItem(TOKEN); throw e; }
+    },
+    disconnect() { [TOKEN, GIST, SYNCED].forEach(k => localStorage.removeItem(k)); }
+  };
+})();
