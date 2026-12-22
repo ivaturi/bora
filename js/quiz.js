@@ -46,12 +46,20 @@ const Quiz = (() => {
     return [unit.sets.find(s => s.key === `lesson-${last}`), unit.sets.find(s => s.kind === "unit"), final].filter(Boolean).map(nextIn).find(Boolean);
   }
 
+  // How a quiz looks in the list, as in Fika: locked, open, taken with some still missed, or all right.
+  const STATES = { locked: "locked", open: "open, not done", some: "done, some missed", all: "100% right" };
+  function stateOf(q) {
+    if (Store.perfect()[q.id]) return "all";
+    if (Store.taken()[q.id] || Store.beaten()[q.id]) return "some";
+    return locked(q) ? "locked" : "open";
+  }
+
   // The list: one line per lesson with its three quizzes, folded by unit, and the final tests at the end.
   function menu(app) {
     const beaten = Store.beaten();
     const mark = q => {
-      const wait = locked(q), state = beaten[q.id] ? "beaten" : wait || "open", label = `aria-label="${q.set.name}, ${Quizzes.STEPS[q.step - 1]}: ${state}"`;
-      return wait && !beaten[q.id] ? `<span role="img" ${label}>${q.step}</span>` : `<a class="${beaten[q.id] ? "past" : "now"}" href="#/quiz/${q.id}" ${label}><i>${q.step}</i></a>`;
+      const state = stateOf(q), label = `aria-label="${q.set.name}, ${Quizzes.STEPS[q.step - 1]}: ${state === "locked" ? locked(q) : STATES[state]}"`;
+      return state === "locked" ? `<span role="img" ${label}><i>${q.step}</i></span>` : `<a class="${state}" href="#/quiz/${q.id}" ${label}><i>${q.step}</i></a>`;
     };
     const row = set => {
       const all = steps(set), wait = !all.some(q => beaten[q.id]) && locked(all[0]), letters = set.kind === "lesson" && Hangul.TAUGHT[set.n - 1];
@@ -68,6 +76,7 @@ const Quiz = (() => {
           <summary><span>lessons ${u.lessons[0]} ${u.lessons.length > 2 ? "to" : "and"} ${u.lessons.at(-1)}</span><span class="n">${count(u.sets)}</span></summary><ul class="sets">${u.sets.map(row).join("")}</ul></details>`).join("")
           + (final ? `<ul class="sets final">${row(final)}</ul>` : ""));
       }).join("")}
+      <ul class="key">${Object.entries(STATES).map(([state, label]) => `<li class="${state}"><i aria-hidden="true">${state === "locked" ? 1 : ""}</i>${label}</li>`).join("")}</ul>
       <p class="note">1 is for looking closely, 2 for trying things out, 3 for explaining. Get three in four right on the first try, and the next one opens.</p>`;
   }
 
@@ -213,7 +222,7 @@ const Quiz = (() => {
 
     function result() {
       const right = questions.length - missed.length, need = Quizzes.needed(questions), won = right >= need, last = part === set.steps.length;
-      if (won) Store.beat(id);
+      Store.take(id, won, !missed.length);
       Store.quizLeftAt(id, 0, []);
       const nextLevel = Levels.list[level.n];
       const text = !won ? `It takes ${need} to ${last ? "finish this one" : "open the next one"}. The ones you missed told you something, so go again while it's fresh.`
@@ -228,6 +237,6 @@ const Quiz = (() => {
     show();
   }
 
-  return { menu, open, locked, suggest, tray, swap, reached };
+  return { menu, open, locked, suggest, stateOf, tray, swap, reached };
 })();
 if (typeof module !== "undefined") module.exports = Quiz;

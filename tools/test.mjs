@@ -135,7 +135,7 @@ for (const id of ["1", "7", "lesson-1.4", "lesson-15.1", "unit-6.1", "", undefin
 // What opens when. A pretend level 2 opens with the last final test, and what was saved before 0.5 opens nothing
 {
   const real = [...Levels.list], saved = { finished: {}, beaten: {} }, date = "2026-12-22";
-  globalThis.Store = { finished: () => saved.finished, beaten: () => saved.beaten };
+  globalThis.Store = { finished: () => saved.finished, beaten: () => saved.beaten, taken: () => saved.taken || {}, perfect: () => saved.perfect || {} };
   const wait = id => Quiz.locked(Quizzes.get(id)), next = () => Quiz.suggest()?.id;
   Levels.list.splice(0, Infinity, ...Levels.lay([{ name: "one", units: [3, 3, 3, 3, 2] }, { name: "two", units: [3] }, { name: "three", units: [2] }]));
   const [one, two, three] = Levels.list;
@@ -147,6 +147,9 @@ for (const id of ["1", "7", "lesson-1.4", "lesson-15.1", "unit-6.1", "", undefin
   assert.deepEqual([wait("lesson-1.2"), wait("lesson-1.3"), next()], ["", "beat 2 first", "lesson-1.2"]);
   for (const n of [2, 3]) saved.finished[n] = date;
   assert.deepEqual([wait("unit-1.1"), wait("unit-2.1"), next()], ["", "after lesson 6", "lesson-3.1"]);
+  // How the list shows them: beaten before scores were kept is amber, and so is taken but not beaten
+  Object.assign(saved, { taken: { "lesson-2.1": date }, perfect: { "lesson-3.1": date } });
+  assert.deepEqual(["lesson-1.1", "lesson-2.1", "lesson-3.1", "unit-1.1", "unit-1.2"].map(id => Quiz.stateOf(Quizzes.get(id))), ["some", "some", "all", "open", "locked"]);
   for (const s of [1, 2, 3]) saved.beaten[`lesson-3.${s}`] = date;
   assert.equal(next(), "unit-1.1");
   for (const n of one.lessons) saved.finished[n] = date;
