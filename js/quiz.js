@@ -46,8 +46,8 @@ const Quiz = (() => {
     return [unit.sets.find(s => s.key === `lesson-${last}`), unit.sets.find(s => s.kind === "unit"), final].filter(Boolean).map(nextIn).find(Boolean);
   }
 
-  // How a quiz looks in the list, as in Fika: locked, open, taken with some still missed, or all right.
-  const STATES = { locked: "locked", open: "open, not done", some: "done, some missed", all: "100% right" };
+  // How a quiz looks in the list, as in Fika: locked, open, every question asked with some still to come back, or all right.
+  const STATES = { locked: "locked", open: "open, not done", some: "done, some left", all: "100% right" };
   function stateOf(q) {
     if (Store.perfect()[q.id]) return "all";
     if (Store.taken()[q.id] || Store.beaten()[q.id]) return "some";
@@ -63,9 +63,9 @@ const Quiz = (() => {
       <p class="section">three steps, each harder than the last</p>
       ${terms([["1 · look", "Notice something, in the letters or in your own mouth."], ["2 · try", "Change it, and predict what happens."], ["3 · explain", "Use it on something new, and say why."]])}
       <p class="section">three kinds</p>
-      ${terms([["lesson quiz", "4 questions on one lesson."], ["unit test", "6 questions on the lessons in a unit."], ["final test", "10 questions on the whole level. The last one opens the next level."]])}
+      ${terms([["lesson quiz", "4 questions on one lesson."], ["unit test", "Everything so far in the level. The first has 6 questions, and each one after it is longer."], ["final test", "The whole level, in 16 questions. The last one opens the next level."]])}
       <p class="section">what opens when</p>
-      <p class="small-print">Finish the lessons, and step 1 opens. Get three in four right on the first try, and the next step opens. You can take any quiz again.</p>
+      <p class="small-print">Finish the lessons, and step 1 opens. What you miss comes back at the end. When every question is right, the next step opens.</p>
       <p class="section">colours</p>
       <ul class="key">${Object.entries(STATES).map(([state, label]) => `<li class="${state}"><i aria-hidden="true">${state === "locked" ? 1 : ""}</i>${label}</li>`).join("")}</ul>`;
   }
@@ -97,10 +97,12 @@ const Quiz = (() => {
   function open(app, { id, set, step: part, level, questions }) {
     const title = `${set.kind === "lesson" ? set.name : set.kind === "unit" ? `unit test ${set.n}` : `level ${level.n} · final test`} · ${Quizzes.STEPS[part - 1]}`;
     const $ = q => app.querySelector(q);
-    let { step, missed } = Store.quizPlace(id);
-    const miss = () => { if (!missed.includes(step)) missed.push(step); save(); };
-    const save = () => Store.quizLeftAt(id, step, missed);
-    const go = to => { step = to; save(); step < questions.length ? show() : result(); };
+    // Round 0 asks every question. What was missed comes back, round after round, until each one is right.
+    const start = () => ({ round: 0, step: 0, asked: questions.map((_, i) => i), missed: [] });
+    let at = Store.quizPlace(id) || start();
+    const save = () => Store.quizLeftAt(id, at);
+    const miss = () => { const i = at.asked[at.step]; if (!at.missed.includes(i)) at.missed.push(i); save(); };
+    const forward = () => { at.step++; save(); at.step < at.asked.length ? show() : roundEnd(); };
     const listen = () => app.querySelectorAll("[data-hear]").forEach(b => b.onclick = () => Speech.say(b.dataset.hear, () => { b.textContent = "no Korean voice on this device"; }));
     const top = `<header class="top"><a href="#/quizzes">bora</a><span>${title}</span></header>`;
     const trayOf = (pieces, cls = "") => `<div class="tray ${cls}">${pieces.map(p => `<button data-piece="${p}" lang="ko">${p}</button>`).join("")}</div>`;
@@ -123,8 +125,8 @@ const Quiz = (() => {
     }
 
     function show() {
-      const q = questions[step];
-      app.innerHTML = `${top}<div class="ticks" role="img" aria-label="Question ${step + 1} of ${questions.length}">${questions.map((_, i) => `<i class="${i <= step ? "on" : ""}"></i>`).join("")}</div>
+      const q = questions[at.asked[at.step]];
+      app.innerHTML = `${top}<div class="ticks" role="img" aria-label="Question ${at.step + 1} of ${at.asked.length}">${at.asked.map((_, i) => `<i class="${i <= at.step ? "on" : ""}"></i>`).join("")}</div>
         <div class="stage quiz"><p class="ask">${q.ask}</p>${body(q)}</div>
         <nav class="bottom"><span></span><button id="next">${q.kind === "explain" ? "I've said it" : "next"}</button></nav>`;
       const next = $("#next");
@@ -132,7 +134,7 @@ const Quiz = (() => {
       const found = (text, word) => { $(".found").innerHTML = `<p class="say">${text}</p>${word ? hear(word) : ""}`; listen(); next.style.visibility = "visible"; };
       const pieces = act => app.querySelectorAll("[data-piece]").forEach(b => b.onclick = () => act(b.dataset.piece));
       const hint = text => { $(".hint").textContent = text; };
-      next.onclick = () => go(step + 1);
+      next.onclick = () => forward();
       if (q.kind !== "explain") wait();
       scrollTo(0, 0);
 
@@ -169,7 +171,7 @@ const Quiz = (() => {
           next.style.visibility = "visible";
           next.onclick = () => {
             next.textContent = "next";
-            next.onclick = () => go(step + 1);
+            next.onclick = () => forward();
             wait();
             $(".ask").textContent = q.then;
             $(".live").remove();
@@ -205,7 +207,7 @@ const Quiz = (() => {
           if (!whole || made.length < q.least) return wait();
           next.textContent = "that's it";
           next.style.visibility = "visible";
-          next.onclick = () => { next.textContent = "next"; next.onclick = () => go(step + 1); found(q.text, made); };
+          next.onclick = () => { next.textContent = "next"; next.onclick = () => forward(); found(q.text, made); };
         });
       }
 
@@ -227,28 +229,35 @@ const Quiz = (() => {
       if (q.kind === "explain") next.onclick = () => {
         wait();
         next.textContent = "next";
-        next.onclick = () => go(step + 1);
+        next.onclick = () => forward();
         $(".found").innerHTML = `<p class="say">${q.text}</p><div class="choices"><button id="yes">that's what I said</button><button id="no">not quite</button></div>`;
-        $("#yes").onclick = () => go(step + 1);
+        $("#yes").onclick = () => forward();
         $("#no").onclick = () => { miss(); found(q.again); };
       };
     }
 
-    function result() {
-      const right = questions.length - missed.length, need = Quizzes.needed(questions), won = right >= need, last = part === set.steps.length;
-      Store.take(id, won, !missed.length);
-      Store.quizLeftAt(id, 0, []);
-      const nextLevel = Levels.list[level.n];
-      const text = !won ? `It takes ${need} to ${last ? "finish this one" : "open the next one"}. The ones you missed told you something, so go again while it's fresh.`
+    // The end of a round: say what comes back, or, when every question is right, what opens.
+    function roundEnd() {
+      const left = at.missed.length, last = part === set.steps.length, n = questions.length, nextLevel = Levels.list[level.n];
+      Store.take(id, !left);
+      const title = at.round || !left ? left ? `${left} still to go.` : "Every question is right." : `${n - left} of ${n} on the first try.`;
+      const text = left ? `${left === 1 ? "The one you missed comes" : `The ${left} you missed come`} back now. ${last ? "Get every question right to finish." : `Get every question right, and ${Quizzes.STEPS[part]} opens.`}`
         : !last ? `Next, ${Quizzes.STEPS[part]}: ${["", "the same ideas, but now you change things", "something new, and you say why"][part]}.`
         : set.kind === "final" ? level.passed + (nextLevel ? ` Level ${nextLevel.n} is open.` : "")
-        : set.kind === "unit" ? "That's all three. These lessons hold together." : "That's all three. This lesson is yours.";
-      app.innerHTML = `${top}<div class="stage"><p class="sound">${right} of ${questions.length} on the first try.</p><p class="say">${text}</p></div>
-        <nav class="bottom"><button class="back">all quizzes</button><button id="next">${!won ? "try again" : last ? "done" : `next: ${Quizzes.STEPS[part]}`}</button></nav>`;
+        : set.kind === "unit" ? "That's all three. Everything so far holds together." : "That's all three. This lesson is yours.";
+      if (!left) Store.quizLeftAt(id, null);
+      app.innerHTML = `${top}<div class="stage"><p class="sound">${title}</p><p class="say">${text}</p></div>
+        <nav class="bottom"><button class="back">${left ? "later" : "all quizzes"}</button><button id="next">${left ? "carry on" : last ? "done" : `next: ${Quizzes.STEPS[part]}`}</button></nav>`;
       $(".back").onclick = () => { location.hash = "#/quizzes"; };
-      $("#next").onclick = () => { if (!won) { step = 0; missed = []; show(); } else location.hash = last ? "#/" : `#/quiz/${Quizzes.idOf(set, part + 1)}`; };
+      $("#next").onclick = () => {
+        if (!left) { location.hash = last ? "#/" : `#/quiz/${Quizzes.idOf(set, part + 1)}`; return; }
+        at = { round: at.round + 1, step: 0, asked: [...at.missed].sort((a, b) => a - b), missed: [] };
+        save();
+        show();
+      };
     }
-    show();
+    // Left at the end of a round: say again what comes back.
+    at.step < at.asked.length ? show() : roundEnd();
   }
 
   return { menu, info, open, locked, suggest, stateOf, tray, swap, reached };

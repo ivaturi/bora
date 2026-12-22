@@ -1,5 +1,5 @@
 // Puts the quizzes together. Every lesson, every unit and every level has a set of three: look, try, explain.
-// Finishing the lessons opens the first; beating one opens the next. A quiz is known by its set and step, such as
+// Finishing the lessons opens the first; getting every question right in one opens the next. A quiz is known by its set and step, such as
 // "lesson-3.2", "unit-1.1" or "final-1.3", and progress is saved under that name: never renumber.
 const Quizzes = (() => {
   const STEPS = ["look", "try", "explain"];
@@ -26,9 +26,6 @@ const Quizzes = (() => {
     }
   }
   const idOf = (set, step) => `${set.key}.${step}`;
-
-  // Beating a quiz means three in four right on the first try: 3 of 4, 5 of 6, 8 of 10.
-  const needed = questions => Math.ceil(questions.length * .75);
-  return { STEPS, of, setsOf, get, idOf, needed };
+  return { STEPS, of, setsOf, get, idOf };
 })();
 if (typeof module !== "undefined") module.exports = Quizzes;

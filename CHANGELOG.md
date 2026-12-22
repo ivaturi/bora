@@ -2,6 +2,26 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the GitHub Release.
 
+## 0.6.0 · Tests that grow (2026-12-22)
+
+**What's new for you**
+
+- Every unit test covers everything so far in the level, not only its own lessons. They grow as you go: 6, 8, 10, 12 and 14 questions a step, then 16 in the final tests.
+- 78 new questions, most of them on earlier letters in words you haven't seen.
+- What you miss comes back at the end of the quiz until you have it right. When every question is right, the next step opens.
+- Amber now means some are left to come back, and green that every question is right.
+- Every quiz remembers where you left it, not only the last one.
+
+**What we're testing**
+
+- Do the earlier letters hold when they come back lessons later?
+- Do the longest tests still feel worth the time?
+
+**Known gaps**
+
+- A missed question comes back in the same words; only the order of the answers changes.
+- Quizzes you've already beaten keep their colour, and what they opened stays open.
+
 ## 0.5.2 · A quieter quiz page (2026-12-22)
 
 **What's new for you**

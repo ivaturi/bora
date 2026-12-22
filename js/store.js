@@ -1,12 +1,13 @@
 // Progress: this browser always, plus a private GitHub gist when a token is set (as in Fika and Fairbairn).
 // Stored shape: { finished: { "1": "YYYY-MM-DD" }, beaten: { "lesson-1.2": "YYYY-MM-DD" }, taken, perfect }, the date each lesson was first finished
-// and each quiz first beaten, first taken to the end, and first got all right (since 0.5.1). The notebook follows from it. Where you left off, in a lesson or a quiz, stays on this device only.
+// each quiz was first beaten, first taken to the end, and first had every question right.
+// Since 0.6 beating a quiz takes every question, so the last two of those come together; before, three in four was enough. The notebook follows from it. Where you left off, in a lesson or a quiz, stays on this device only.
 // Before 0.5 there were seven quizzes, beaten under "1" to "7". Those dates are kept, but no longer count for anything.
 // The dev site (/dev/) keeps its own record, its own token and its own gist file, so trying things never touches the real one.
 const Store = (() => {
   const DEV = /\/dev\//.test(location.pathname);
   const NS = DEV ? "bora.dev." : "bora.";
-  const KEY = NS + "progress.v1", PLACE = NS + "place.v1", QUIZ = NS + "quiz.v1", TOKEN = NS + "gist.token", GIST = NS + "gist.id", SYNCED = NS + "synced";
+  const KEY = NS + "progress.v1", PLACE = NS + "place.v1", QUIZ = NS + "quiz.v2", TOKEN = NS + "gist.token", GIST = NS + "gist.id", SYNCED = NS + "synced";
   const FILE = DEV ? "bora-dev-progress.json" : "bora-progress.json";
 
   const read = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch (e) { return fallback; } };
@@ -82,14 +83,15 @@ const Store = (() => {
       sync().catch(() => {});
     },
     beaten: () => load().beaten,
-    quizPlace(n) { const p = read(QUIZ, {}); return p.quiz === n ? { step: p.step, missed: p.missed } : { step: 0, missed: [] }; },
-    quizLeftAt(n, step, missed) { write(QUIZ, { quiz: n, step, missed }); },
+    // Where each quiz was left: the questions being asked in this round, how far along, and which were missed. Null forgets it.
+    quizPlace: id => read(QUIZ, {})[id],
+    quizLeftAt(id, place) { write(QUIZ, { ...read(QUIZ, {}), [id]: place || undefined }); },
     taken: () => load().taken,
     perfect: () => load().perfect,
-    // The end of a quiz: `won` opens the next one, `all` means every question right on the first try.
-    take(n, won, all) {
-      const now = { [n]: today() };
-      write(KEY, merge(load(), { taken: now, beaten: won ? now : {}, perfect: all ? now : {} }));
+    // Every question asked once; `held` when none is left to come back, which opens the next quiz.
+    take(id, held) {
+      const now = { [id]: today() };
+      write(KEY, merge(load(), held ? { taken: now, beaten: now, perfect: now } : { taken: now }));
       sync().catch(() => {});
     },
     async connect(value) {
