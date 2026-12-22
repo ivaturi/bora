@@ -18,6 +18,7 @@ assert.equal(Hangul.sound("시소"), "shi-so");
 assert.equal(Hangul.sound("아이"), "a-i");
 assert.deepEqual(["커피", "우유", "물", "책", "빵", "사과"].map(Hangul.dayOf), [6, 8, 10, 11, 12, 13]);
 assert.equal(new Set(Hangul.DAYS.join("")).size, 40);
+assert.deepEqual([...Hangul.CHART.map(c => c[1]).join("")].sort(), [...Hangul.DAYS.join("")].sort());
 
 // Lessons: only letters already taught, and every new letter introduced on its day
 days.forEach(({ steps, words, about }, i) => {

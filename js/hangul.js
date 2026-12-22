@@ -9,6 +9,9 @@ const Hangul = (() => {
   const DAYS = ["ㅏㄴㅂ", "ㅗㅁㅌ", "ㅣㅅㄱ", "ㅇㄹㄷ", "ㅜㅡㅈ", "ㅓㅋㅍㅎ", "", "ㅑㅕㅛㅠ", "ㅐㅔㅒㅖㅊ", "", "", "ㄲㄸㅃㅆㅉ", "ㅘㅝㅚㅟㅙㅞㅢ", ""];
   const ENDS_DAY_10 = "ㄴㄹㅁㅇ";
 
+  // The whole alphabet, in the order Koreans list it.
+  const CHART = [["consonants", "ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎ"], ["doubled", "ㄲㄸㅃㅆㅉ"], ["vowels", "ㅏㅑㅓㅕㅗㅛㅜㅠㅡㅣ"], ["combined vowels", "ㅐㅒㅔㅖㅘㅙㅚㅝㅞㅟㅢ"]];
+
   const SOUNDS = { ㅏ: "a", ㄴ: "n", ㅂ: "b", ㅗ: "o", ㅁ: "m", ㅌ: "t", ㅣ: "i", ㅅ: "s", ㄱ: "g", ㅇ: "", ㄹ: "r", ㄷ: "d", ㅜ: "u", ㅡ: "eu", ㅈ: "j", ㅓ: "eo", ㅋ: "k", ㅍ: "p", ㅎ: "h" };
 
   const isBlock = c => c >= "가" && c <= "힣";
@@ -49,6 +52,6 @@ const Hangul = (() => {
 
   const known = day => DAYS.slice(0, day).join("");
 
-  return { DAYS, FLAT, SOUNDS, split, letters, written, sound, dayOf, known };
+  return { DAYS, CHART, FLAT, SOUNDS, split, letters, written, sound, dayOf, known };
 })();
 if (typeof module !== "undefined") module.exports = Hangul;

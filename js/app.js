@@ -1,6 +1,6 @@
 // Home, the list of days, the notebook, settings and the release log. Lessons are in lesson.js.
 (() => {
-  const VERSION = "0.1.1";
+  const VERSION = "0.1.2";
   // GitHub's template link for a token named Bora: gists read and write only, never expires.
   const TOKEN_URL = "https://github.com/settings/personal-access-tokens/new?name=Bora&description=Keeps+your+Bora+progress+in+a+private+gist&expires_in=none&gists=write";
   const app = document.getElementById("app");
@@ -36,22 +36,30 @@
       }).join("")}</ol><p class="note">Then words, then sentences.</p>`;
   }
 
-  // What you've learned, newest day first: everything, or only the letters or the words. Tap a word to hear it.
+  // All 40 letters: the ones you've met in purple with their sound, the rest muted.
+  function chart(met) {
+    return Hangul.CHART.map(([name, letters]) => `<section class="entry"><h2><span>${name}</span></h2>
+      <ul class="chart">${[...letters].map(l => met.has(l)
+        ? `<li><span lang="ko">${l}</span><small>${Hangul.SOUNDS[l] || "silent"}</small></li>`
+        : `<li class="ahead"><span lang="ko">${l}</span><small class="vh">not met yet</small></li>`).join("")}</ul></section>`).join("");
+  }
+
+  // What you've learned, newest day first: everything, or only the words. Letters are a chart of the whole alphabet.
   let showing = "all";
   function notebook() {
     const f = Store.finished(), done = Object.keys(f).map(Number).filter(d => d <= ready).sort((a, b) => b - a);
-    const letters = done.map(d => Hangul.DAYS[d - 1]).join("").length;
+    const met = new Set(done.map(d => Hangul.DAYS[d - 1]).join(""));
     const words = done.reduce((n, d) => n + Lessons.days[d - 1].words.length, 0);
-    const wantLetters = showing !== "words", wantWords = showing !== "letters";
-    const count = [wantLetters && `${letters} letters`, wantWords && `${words} words and phrases`].filter(Boolean).join(", ");
+    const lead = text => `<p class="lead" role="status">${text}</p>`;
+    const byDay = () => done.map(d => `<section class="entry"><h2><span>day ${d}</span><span>${when(f[d])}</span></h2>
+      ${showing === "all" && Hangul.DAYS[d - 1] ? `<ul class="letters">${[...Hangul.DAYS[d - 1]].map(l => `<li><span lang="ko">${l}</span><small>${Hangul.SOUNDS[l] || "silent"}</small></li>`).join("")}</ul>` : ""}
+      <ul class="words">${Lessons.days[d - 1].words.map(([w, means]) => `<li><button data-hear="${w}"><span lang="ko">${w}</span><small>${means}</small></button></li>`).join("")}</ul>
+      </section>`).join("") + `<p class="note">tap a word to hear it</p>`;
     app.innerHTML = `<header class="top"><span>notebook</span>${close()}</header>
-      ${done.length ? `<div class="filter" role="group" aria-label="Show">${["all", "letters", "words"].map(k => `<button data-show="${k}" aria-pressed="${k === showing}">${k}</button>`).join("")}</div>
-        <p class="lead" role="status">${count}</p>
-        ${done.filter(d => wantWords || Hangul.DAYS[d - 1]).map(d => `<section class="entry"><h2><span>day ${d}</span><span>${when(f[d])}</span></h2>
-          ${wantLetters && Hangul.DAYS[d - 1] ? `<ul class="letters">${[...Hangul.DAYS[d - 1]].map(l => `<li><span lang="ko">${l}</span><small>${Hangul.SOUNDS[l] || "silent"}</small></li>`).join("")}</ul>` : ""}
-          ${wantWords ? `<ul class="words">${Lessons.days[d - 1].words.map(([w, means]) => `<li><button data-hear="${w}"><span lang="ko">${w}</span><small>${means}</small></button></li>`).join("")}</ul>` : ""}
-        </section>`).join("")}${wantWords ? `<p class="note">tap a word to hear it</p>` : ""}`
-      : `<p class="lead">Nothing here yet. Letters and words gather here as you finish each day.</p>`}`;
+      <div class="filter" role="group" aria-label="Show">${["all", "letters", "words"].map(k => `<button data-show="${k}" aria-pressed="${k === showing}">${k}</button>`).join("")}</div>
+      ${showing === "letters" ? lead(`${met.size} of 40 letters`) + chart(met)
+        : !done.length ? lead("Nothing here yet. Letters and words gather here as you finish each day.")
+        : lead(`${showing === "all" ? `${met.size} letters, ` : ""}${words} words and phrases`) + byDay()}`;
     app.querySelectorAll("[data-show]").forEach(b => b.onclick = () => { showing = b.dataset.show; notebook(); $(`[data-show="${showing}"]`).focus({ preventScroll: true }); });
     app.querySelectorAll("[data-hear]").forEach(b => b.onclick = () =>
       Speech.say(b.dataset.hear, () => { app.querySelector(".note").textContent = "no Korean voice on this device"; }));
