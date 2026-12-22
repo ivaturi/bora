@@ -48,6 +48,16 @@ const Hangul = (() => {
     return out;
   }
 
+  // Adds one letter to a word being made up, as a Korean keyboard does: 가 and ㄴ is 간, then ㅏ makes it 가나.
+  function type(word, letter, ends = true) {
+    const last = word.at(-1), rest = word.slice(0, -1);
+    if (!last) return isVowel(letter) ? "" : letter;
+    if (!isBlock(last)) return rest + (isVowel(letter) ? compose(last, letter) : letter);
+    const { start, vowel, end } = split(last);
+    if (isVowel(letter)) return rest + (end ? compose(start, vowel) + compose(end, letter) : compose(start, letter));
+    return ends && !end && ENDS.includes(letter) ? rest + compose(start, vowel, letter) : word + letter;
+  }
+
   // 시소 -> "shi-so". Block by block: it leaves out the small changes where blocks meet, so lessons avoid words that change a lot.
   const sound = word => word.split(" ").map(w => [...w].map(b => {
     const { start, vowel, end } = split(b);
@@ -60,6 +70,6 @@ const Hangul = (() => {
 
   const known = lesson => TAUGHT.slice(0, lesson).join("");
 
-  return { TAUGHT, ENDS_FIRST, CHART, FLAT, SOUNDS, isVowel, split, compose, parts, letters, written, sound, lessonOf, known };
+  return { TAUGHT, ENDS_FIRST, CHART, FLAT, SOUNDS, END_SOUNDS, isBlock, isVowel, split, compose, parts, letters, written, type, sound, lessonOf, known };
 })();
 if (typeof module !== "undefined") module.exports = Hangul;

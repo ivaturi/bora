@@ -1,6 +1,6 @@
-// Home, the list of lessons, the notebook, settings and the release log. Lessons are in lesson.js.
+// Home, the list of lessons, the notebook, settings, sync and versions. Lessons are in lesson.js, quizzes in quiz.js.
 (() => {
-  const VERSION = "0.2.0";
+  const VERSION = "0.3.0";
   // GitHub's template link for a token named Bora: gists read and write only, never expires.
   const TOKEN_URL = "https://github.com/settings/personal-access-tokens/new?name=Bora&description=Keeps+your+Bora+progress+in+a+private+gist&expires_in=none&gists=write";
   const app = document.getElementById("app");
@@ -17,10 +17,10 @@
     const n = upNext(), started = n && Store.stepIn(n) > 0;
     const main = n
       ? `<a class="start" href="#/lesson/${n}"><b>lesson ${n}</b><span>${started ? "carry on where you left off" : Lessons.list[n - 1].about}</span></a>`
-      : `<div class="start"><b>you can read</b><span>All 40 letters are yours. Any lesson is there to read again.</span></div>`;
+      : `<a class="start" href="#/quizzes"><b>you can read</b><span>All 40 letters are yours. See what you can do with them.</span></a>`;
     app.innerHTML = `<div class="stage home"><h1><span lang="ko">보라</span> bora <small>purple${Store.DEV ? " · dev" : ""}</small></h1><p class="note">learn to read Korean, five minutes at a time</p>
       ${main}<a class="quiet" href="#/lessons">all ${total} lessons</a></div>
-      <nav class="bottom quietly"><a href="#/notebook">notebook</a><a href="#/settings">settings</a></nav>`;
+      <nav class="bottom quietly"><span><a href="#/notebook">notebook</a><a href="#/quizzes">quiz</a></span><a href="#/settings">settings</a></nav>`;
   }
 
   function lessons() {
@@ -72,42 +72,53 @@
     return `That didn't work (${e.message}).`;
   }
 
-  function settings(message = "") {
-    const on = Store.hasToken(), last = Store.lastSync();
+  // Settings, sync and versions are laid out as in Fika: a small label, then rows that open or act.
+  function settings() {
+    const row = (attrs, text, note) => `<ul class="rows"><li><${attrs}><span>${text}</span><span class="right-note">${note} &nbsp;→</span></${attrs.split(" ")[0]}></li></ul>`;
     app.innerHTML = `<header class="top"><span>settings</span>${close()}</header>
-      <section class="entry"><h2><span>sync</span></h2>
-      ${on ? `<p>Kept in your private GitHub gist. It syncs when you open Bora and after every lesson.</p>
-          <p class="note">${last ? `last synced ${new Date(last).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}` : "not synced yet"}</p>
-          <div class="actions"><button id="now">sync now</button><button id="off" class="quiet">disconnect</button></div>`
-        : `<p>Your progress is only on this device. To keep it when you change phones, store it in a private GitHub gist.</p>
-          <p><a href="${TOKEN_URL}" target="_blank" rel="noopener">Make a token</a> (the link sets it up: gists only, no expiry), copy it, and paste it here once on each device. A token you made for Fika or Fairbairn works too.</p>
-          <form id="connect" action="#" method="post" autocomplete="on">
+      <p class="section">sync</p>
+      ${row('a href="#/sync"', "private gist on github", Store.hasToken() ? "on" : "off")}
+      <p class="section">sound</p>
+      ${row('button id="voice"', "korean voice", "try it")}
+      <p class="small-print faint" id="voice-note">Bora speaks with your phone's own Korean voice. If you hear nothing, turn off silent mode and turn the volume up.</p>
+      <p class="section">version</p>
+      ${row('a href="#/versions"', `bora ${VERSION}${Store.DEV ? " dev" : ""}`, "history")}
+      <p class="section">sources</p>
+      <p class="small-print">Lessons and quizzes are written for Bora. The <a href="https://github.com/ivaturi/bora" target="_blank" rel="noopener">code</a> is MIT licensed.</p>
+      <p class="small-print">The typefaces are <a href="fonts/Inter-OFL.txt">Inter</a> and <a href="fonts/NotoSansKR-OFL.txt">Noto Sans KR</a> (SIL Open Font License).</p>
+      <p class="small-print faint">Nothing you do here is counted, or sent anywhere except to your own gist.</p>`;
+    $("#voice").onclick = () => Speech.say("보라", () => { $("#voice-note").textContent = "There's no Korean voice on this device."; });
+  }
+
+  function syncScreen(message = "") {
+    const on = Store.hasToken(), last = Store.lastSync();
+    app.innerHTML = `<header class="top"><span>sync</span>${close("#/settings")}</header>
+      <form id="connect" class="page" action="#" method="post" autocomplete="on">
+        <h2 class="title">${on ? "Synced with your gist" : "Save in a private gist"}</h2>
+        <div class="body">${on ? `<p>Your lessons, quizzes and notebook are saved in a private gist on your GitHub account. Bora syncs when you open it, and after every lesson or quiz you finish.</p>
+            <p>${last ? `Last synced ${new Date(last).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}.` : "Not synced yet."}</p>`
+          : `<p>Your progress is only on this device. To keep it when you change phones, connect a GitHub token here, once on each device. One you made for Fika or Fairbairn works too.</p>
+            <p><a href="${TOKEN_URL}" target="_blank" rel="noopener">Create a token on GitHub</a></p>
             <input class="vh" type="text" name="username" autocomplete="username" value="Bora" readonly tabindex="-1" aria-hidden="true">
-            <input id="token" name="password" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" placeholder="github_pat_…" aria-label="GitHub token">
-            <div class="actions"><button type="submit">connect</button></div></form>`}
-      <p class="message" role="status">${esc(message)}</p></section>
-      <section class="entry"><h2><span>sound</span></h2><p>Bora speaks with your phone's own Korean voice. If you hear nothing, turn off silent mode and turn the volume up.</p>
-        <div class="actions"><button id="voice">try it</button></div></section>
-      <section class="entry"><h2><span>about</span></h2>
-        <a class="line" href="#/releases"><span>bora ${VERSION}${Store.DEV ? " dev" : ""}</span><span>release log</span></a>
-        <p class="note">Nothing you do here is counted or sent anywhere except to your own gist. The <a href="https://github.com/ivaturi/bora" target="_blank" rel="noopener">code</a> is MIT licensed.
-          Typefaces: <a href="fonts/Inter-OFL.txt">Inter</a> and <a href="fonts/NotoSansKR-OFL.txt">Noto Sans KR</a>, under the SIL Open Font License.</p></section>`;
-    const busy = text => { app.querySelectorAll("button").forEach(b => b.disabled = true); $(".message").textContent = text; };
-    const stay = text => { if (location.hash === "#/settings") settings(text); };
-    if (on) {
-      $("#now").onclick = () => { busy("Syncing…"); Store.sync().then(() => stay("Synced."), e => stay(why(e) + " Everything is still on this device.")); };
-      $("#off").onclick = () => { Store.disconnect(); settings("Disconnected. Your progress stays on this device."); };
-    } else $("#connect").onsubmit = e => {
+            <input id="token" name="password" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" placeholder="github_pat_…" aria-label="GitHub token">`}
+          <p class="message" role="status">${esc(message)}</p></div>
+        <nav class="bottom">${on ? `<button type="button" id="off" class="back">disconnect</button><button type="button" id="now">sync now</button>` : `<span></span><button type="submit">save &nbsp;→</button>`}</nav></form>`;
+    const busy = text => { app.querySelectorAll(".bottom button").forEach(b => b.disabled = true); $(".message").textContent = text; };
+    const stay = text => { if (location.hash === "#/sync") syncScreen(text); };
+    $("#connect").onsubmit = e => {
       e.preventDefault();
+      if (on) return;
       const token = $("#token").value.trim();
       if (!token) return $("#token").focus();
       busy("Connecting…");
-      Store.connect(token).then(() => stay("Connected. Your progress is now in your gist."), e => stay(why(e)));
+      Store.connect(token).then(() => stay("Done. Your progress is now in your gist."), e => stay(why(e)));
     };
-    $("#voice").onclick = () => Speech.say("보라", () => { $("#voice").textContent = "no Korean voice on this device"; });
+    if (!on) return;
+    $("#now").onclick = () => { busy("Syncing…"); Store.sync().then(() => stay("Synced."), e => stay(why(e) + " Everything is still on this device.")); };
+    $("#off").onclick = () => { Store.disconnect(); syncScreen("Disconnected. Everything is still on this device."); };
   }
 
-  // The release log is read straight from CHANGELOG.md, so the history is written once.
+  // The versions are read straight from CHANGELOG.md, so the history is written once.
   function parseLog(md) {
     return md.split(/^## /m).slice(1).map(part => {
       const [, number, name, date] = part.match(/^(\S+) · (.+?)(?: \((\d{4}-\d\d-\d\d)\))?\s*\n/) || [];
@@ -115,27 +126,29 @@
       return { number, name, date, news };
     });
   }
-  function releases() {
-    const head = `<header class="top"><span>release log</span>${close("#/settings")}</header>`;
+  function versions() {
+    const head = `<header class="top"><span>versions</span>${close("#/settings")}</header>`;
     app.innerHTML = head;
     fetch(`CHANGELOG.md?v=${VERSION}`).then(r => r.ok ? r.text() : Promise.reject()).then(md =>
-      head + parseLog(md).map(v => `<section class="entry"><h2><span>${esc(v.number)} · ${esc(v.name)}</span><span>${v.date ? when(v.date) : ""}</span></h2>
-        <ul class="news">${v.news.map(n => `<li>${esc(n)}</li>`).join("")}</ul></section>`).join(""),
+      head + `<div class="versions">${parseLog(md).map(v => `<section class="version"><h2><span class="v-number">${esc(v.number)}</span><span>${esc(v.name)}</span><span class="v-date">${v.date ? when(v.date) : ""}</span></h2>
+        <ul>${v.news.map(n => `<li>${esc(n)}</li>`).join("")}</ul></section>`).join("")}</div>`,
       () => head + `<p class="lead">Couldn't load it. Check that you're online and try again.</p>`
-    ).then(html => { if (location.hash === "#/releases") app.innerHTML = html; });
+    ).then(html => { if (location.hash === "#/versions") app.innerHTML = html; });
   }
 
-  const screens = { "": home, lessons, notebook, settings: () => settings(), releases };
+  const screens = { "": home, lessons, notebook, quizzes: () => Quiz.menu(app, when), settings, sync: () => syncScreen(), versions };
   function route() {
     const [, name = "", arg] = location.hash.split("/"), n = Number(arg);
     scrollTo(0, 0);
     if (name === "lesson" && Lessons.list[n - 1] && (Store.finished()[n] || n === upNext())) return Lesson.open(app, n);
+    if (name === "quiz" && Quizzes.list[n - 1] && !Quiz.locked(n)) return Quiz.open(app, n);
+    if (name === "quiz") return location.replace("#/quizzes");
     (screens[name] || home)();
   }
   addEventListener("hashchange", route);
   route();
   // Another device may have moved on: pull quietly, and redraw only a screen that shows progress.
-  const refresh = () => Store.sync().then(() => { if (/^#?\/?(lessons|notebook)?$/.test(location.hash)) route(); }).catch(() => {});
+  const refresh = () => Store.sync().then(() => { if (/^#?\/?(lessons|notebook|quizzes)?$/.test(location.hash)) route(); }).catch(() => {});
   if (Store.hasToken()) refresh();
   document.addEventListener("visibilitychange", () => { if (!document.hidden && Store.hasToken()) refresh(); });
 })();

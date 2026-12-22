@@ -6,6 +6,8 @@ const require = createRequire(import.meta.url);
 const Hangul = globalThis.Hangul = require("../js/hangul.js");
 const { list } = globalThis.Lessons = require("../js/lessons.js");
 const { tray, wordTray, NUDGE } = require("../js/lesson.js");
+const Quizzes = globalThis.Quizzes = require("../js/quizzes.js");
+const Quiz = require("../js/quiz.js");
 const file = path => readFileSync(new URL("../" + path, import.meta.url), "utf8");
 
 // Rules
@@ -61,10 +63,51 @@ list.forEach(({ steps, words, about }, i) => {
   for (const [w, means] of words) assert.ok(seen.has(w) && means, `lesson ${lesson} notebook: ${w} isn't in the lesson`);
 });
 
+// Making up words, as on a Korean keyboard
+const typed = (s, ends) => [...s].reduce((made, l) => Hangul.type(made, l, ends), "");
+assert.equal(typed("ㅏ"), "");
+assert.equal(typed("ㄱㅏㄴㅏ"), "가나");
+assert.equal(typed("ㅎㅏㄴㄱㅜㄱ"), "한국");
+assert.equal(typed("ㅂㅏㅃㅏ"), "바빠");
+assert.equal(typed("ㄱㅏㄴ", false), "가ㄴ");
+
+// Quizzes: every Korean letter was taught in the lessons a quiz follows, and every question can be answered
+Quizzes.list.forEach(({ after, questions, final, about }, i) => {
+  assert.ok(about);
+  assert.equal(questions.length, final ? 14 : 10);
+  const taught = Hangul.known(after);
+  questions.forEach((q, k) => {
+    const at = `quiz ${i + 1}, question ${k + 1} (${q.kind})`;
+    for (const w of JSON.stringify(q).match(/[ㄱ-ㅣ가-힣]+/g) || []) {
+      for (const l of w.match(/[ㄱ-ㅣ]/g) || []) assert.ok(taught.includes(l), `${at}: ${l}`);
+      const blocks = w.match(/[가-힣]/g);
+      if (blocks) assert.ok(Hangul.lessonOf(blocks.join("")) <= after, `${at}: ${w} needs a later lesson`);
+    }
+    assert.ok(q.ask && q.text, at);
+    if (q.kind === "pick") {
+      assert.equal(q.options.filter(o => typeof o === "string").length, 1, `${at}: one right answer`);
+      for (const o of q.options) if (Array.isArray(o)) assert.ok(o[0] && o[1], at);
+    }
+    if (q.kind === "build") {
+      assert.ok(q.hint && Quiz.tray(q).length <= 12, at);
+      for (const l of q.extra) assert.ok(!Hangul.letters(q.ko).includes(l), `${at}: ${l} is in the word`);
+      for (const l of Hangul.letters(q.ko)) assert.ok(Quiz.tray(q).includes(l), at);
+    }
+    if (q.kind === "lab") {
+      const seen = new Set([q.from]);
+      for (const b of seen) for (const l of q.tray) seen.add(Quiz.swap(b, l));
+      assert.ok(!Quiz.reached(q, q.from) && [...seen].some(b => Quiz.reached(q, b)), `${at}: can't be reached`);
+    }
+    if (q.kind === "explain") assert.ok(q.again, at);
+    if (q.kind === "free") assert.ok(q.least > 0 && q.tray.length <= 24, at);
+  });
+});
+assert.deepEqual([1, 7].map(Quizzes.needed), [8, 12]);
+
 // The font holds every Korean character the app shows
 const chars = file("fonts/chars.txt");
 for (const f of readdirSync(new URL("../js", import.meta.url))) for (const c of file("js/" + f).match(/[ㄱ-ㅣ가-힣]/g) || []) assert.ok(chars.includes(c), `font lacks ${c}: run tools/make-font.sh`);
 
 // The version in the app is the newest one in the release log
 assert.equal(file("js/app.js").match(/VERSION = "(.+?)"/)[1], file("CHANGELOG.md").match(/^## (\S+)/m)[1]);
-console.log(`ok: ${list.length} lessons, ${list.map(l => l.steps.length).join(" ")} steps`);
+console.log(`ok: ${list.length} lessons, ${list.map(l => l.steps.length).join(" ")} steps; ${Quizzes.list.length} quizzes`);
