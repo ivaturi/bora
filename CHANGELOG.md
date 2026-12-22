@@ -2,6 +2,22 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the GitHub Release.
 
+## 0.4.0 · Levels (2026-12-22)
+
+**What's new for you**
+
+- The 14 lessons and seven quizzes are now level 1, the alphabet. The front page, the lesson list, the notebook and the quizzes all say so.
+- Bora is ready for more levels. Passing a level's final exam will open the next one.
+- Everything you've finished is still there.
+
+**What we're testing**
+
+- Does the level tell you where you are, without getting in the way?
+
+**Known gaps**
+
+- There is only level 1. What level 2 teaches gets decided once you've finished the 14 lessons.
+
 ## 0.3.0 · Seven quizzes (2026-12-22)
 
 **What's new for you**

@@ -106,6 +106,7 @@ p a { text-decoration: underline; text-decoration-color: var(--accent); text-dec
 .home h1 span { font-size: 1.9rem; line-height: 1.3; color: var(--accent); }
 .home h1 small { font-size: 1.05rem; font-weight: 300; color: var(--soft); }
 .start { display: block; margin: 3.2rem 0 1.2rem; }
+.start small { display: block; margin-bottom: .3rem; font-size: .95rem; color: var(--soft); }
 .start b { display: block; font-size: 3.4rem; font-weight: 300; line-height: 1.15; }
 .start span { display: block; margin-top: .5rem; color: var(--soft); }
 .home .quiet { margin-top: 1.4rem; padding: .7rem 0; }
@@ -121,8 +122,21 @@ p a { text-decoration: underline; text-decoration-color: var(--accent); text-dec
 .filter { display: flex; gap: 1.8rem; margin-top: .4rem; }
 .filter button { min-height: 44px; color: var(--soft); }
 .filter [aria-pressed=true] { color: var(--ink); font-weight: 500; }
+/* A level: a heading, and what belongs to it underneath */
+.level { margin-top: 1rem; }
+.level-top { display: flex; align-items: center; gap: 1rem; min-height: 44px; }
+.level-top h2 { font-size: 1.05rem; font-weight: 400; }
+.level-top span { margin-left: auto; text-align: right; font-size: .85rem; color: var(--soft); }
+summary.level-top { cursor: pointer; list-style: none; }
+summary.level-top::-webkit-details-marker { display: none; }
+summary.level-top::after { content: "+"; width: .7rem; text-align: center; color: var(--soft); }
+[open] > summary.level-top::after { content: "–"; }
+.level.ahead h2 { font-weight: 300; color: var(--soft); }
+.level .entry { margin-top: .9rem; }
+.level .entry + .entry { margin-top: 1.8rem; }
+.level + .note { margin: 1.6rem 0; }
 .entry { margin-top: 1.8rem; }
-.entry h2 { display: flex; justify-content: space-between; gap: 1rem; font-size: .85rem; font-weight: 400; color: var(--soft); }
+.entry h2, .entry h3 { display: flex; justify-content: space-between; gap: 1rem; font-size: .85rem; font-weight: 400; color: var(--soft); }
 .entry p { margin-top: .5rem; }
 .letters { display: flex; flex-wrap: wrap; gap: .4rem 1.8rem; list-style: none; margin-top: .4rem; }
 .letters li { display: flex; align-items: baseline; gap: .4rem; }
@@ -135,7 +149,6 @@ p a { text-decoration: underline; text-decoration-color: var(--accent); text-dec
 .words { list-style: none; }
 .words button { display: flex; justify-content: space-between; align-items: center; gap: 1rem; width: 100%; min-height: 44px; font-size: 1.35rem; text-align: left; }
 .words small, .letters small { font-size: .95rem; color: var(--soft); }
-.words + .note, .entry + .note { margin: 1.6rem 0; }
 /* Settings, sync and versions, as in Fika */
 .section { margin-top: 1.8rem; font-size: .82rem; letter-spacing: .03em; font-weight: 400; color: var(--soft); }
 .rows { list-style: none; }

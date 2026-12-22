@@ -6,6 +6,8 @@ Agreed with Abhi on 2026-12-22, from a tappable mock-up of day 1. The persona is
 
 Bora teaches one person to read Korean on the phone, five minutes at a time. First the alphabet (40 letters, 14 lessons), then a wider vocabulary and more fluent reading. How is decided with Abhi once the 14 lessons are done.
 
+The course is in levels. Level 1 is the alphabet; beating its final exam opens level 2. Lesson numbers run on across levels, and each level counts its own quizzes. *(Levels: Abhi, 2026-12-22)*
+
 **What it isn't:** a game, a vocabulary drill or a server app.
 
 ## How it teaches: the Michel Thomas way

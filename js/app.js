@@ -1,6 +1,6 @@
 // Home, the list of lessons, the notebook, settings, sync and versions. Lessons are in lesson.js, quizzes in quiz.js.
 (() => {
-  const VERSION = "0.3.0";
+  const VERSION = "0.4.0";
   // GitHub's template link for a token named Bora: gists read and write only, never expires.
   const TOKEN_URL = "https://github.com/settings/personal-access-tokens/new?name=Bora&description=Keeps+your+Bora+progress+in+a+private+gist&expires_in=none&gists=write";
   const app = document.getElementById("app");
@@ -10,29 +10,28 @@
   const when = date => new Date(date + "T12:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
   const close = (to = "#/") => `<a href="${to}">close</a>`;
 
-  // The first lesson not finished yet, or 0 when all are.
-  const upNext = () => { const f = Store.finished(); return Lessons.list.findIndex((_, i) => !f[i + 1]) + 1; };
-
   function home() {
-    const n = upNext(), started = n && Store.stepIn(n) > 0;
+    const n = Levels.upNext(), level = Levels.current(), next = Levels.list[level.n], started = n && Store.stepIn(n) > 0;
+    const where = `<small>level ${level.n} · ${level.name}</small>`;
     const main = n
-      ? `<a class="start" href="#/lesson/${n}"><b>lesson ${n}</b><span>${started ? "carry on where you left off" : Lessons.list[n - 1].about}</span></a>`
-      : `<a class="start" href="#/quizzes"><b>you can read</b><span>All 40 letters are yours. See what you can do with them.</span></a>`;
+      ? `<a class="start" href="#/lesson/${n}">${where}<b>lesson ${n}</b><span>${started ? "carry on where you left off" : Lessons.list[n - 1].about}</span></a>`
+      : `<a class="start" href="#/quizzes">${where}<b>${level.read[0]}</b><span>${level.read[1]}${next ? ` The final exam opens level ${next.n}.` : ""}</span></a>`;
     app.innerHTML = `<div class="stage home"><h1><span lang="ko">보라</span> bora <small>purple${Store.DEV ? " · dev" : ""}</small></h1><p class="note">learn to read Korean, five minutes at a time</p>
       ${main}<a class="quiet" href="#/lessons">all ${total} lessons</a></div>
       <nav class="bottom quietly"><span><a href="#/notebook">notebook</a><a href="#/quizzes">quiz</a></span><a href="#/settings">settings</a></nav>`;
   }
 
   function lessons() {
-    const f = Store.finished(), next = upNext();
-    const titles = { 7: "a café menu", 10: "letters underneath", 11: "more underneath", 14: "a street in Seoul" };
-    app.innerHTML = `<header class="top"><span>the alphabet</span>${close()}</header>
-      <ol class="lessons">${Hangul.TAUGHT.map((letters, i) => {
-        const n = i + 1, open = f[n] || n === next;
-        const row = `<span class="n">${n}</span><span ${letters ? 'lang="ko"' : ""}>${letters ? [...letters].join(" ") : titles[n]}</span>
+    const f = Store.finished(), next = Levels.upNext();
+    const row = n => {
+      const letters = Hangul.TAUGHT[n - 1], open = f[n] || n === next;
+      const text = `<span class="n">${n}</span><span ${letters ? 'lang="ko"' : ""}>${letters ? [...letters].join(" ") : Lessons.list[n - 1].title}</span>
           <span class="n">${f[n] ? when(f[n]) : n === next ? "next" : ""}</span>`;
-        return `<li class="${f[n] ? "past" : n === next ? "now" : ""}">${open ? `<a href="#/lesson/${n}">${row}</a>` : `<div>${row}</div>`}</li>`;
-      }).join("")}</ol><p class="note">Then more words, and reading them with ease.</p>`;
+      return `<li class="${f[n] ? "past" : n === next ? "now" : ""}">${open ? `<a href="#/lesson/${n}">${text}</a>` : `<div>${text}</div>`}</li>`;
+    };
+    app.innerHTML = `<header class="top"><span>lessons</span>${close()}</header>
+      ${Levels.list.map(level => Levels.section("lessons", level, `${level.lessons.filter(n => f[n]).length} of ${level.lessons.length}`,
+        `<ol class="lessons">${level.lessons.map(row).join("")}</ol>`)).join("")}<p class="note">Then more words, and reading them with ease.</p>`;
   }
 
   // All 40 letters: the ones you've met in purple with their sound, the rest muted.
@@ -48,17 +47,22 @@
   function notebook() {
     const f = Store.finished(), done = Object.keys(f).map(Number).filter(n => n <= total).sort((a, b) => b - a);
     const met = new Set(done.map(n => Hangul.TAUGHT[n - 1]).join(""));
-    const words = done.reduce((sum, n) => sum + Lessons.list[n - 1].words.length, 0);
+    const count = lessons => lessons.reduce((sum, n) => sum + Lessons.list[n - 1].words.length, 0), words = count(done);
     const lead = text => `<p class="lead" role="status">${text}</p>`;
-    const byLesson = () => done.map(n => `<section class="entry"><h2><span>lesson ${n}</span><span>${when(f[n])}</span></h2>
+    const lesson = n => `<section class="entry"><h3><span>lesson ${n}</span><span>${when(f[n])}</span></h3>
       ${showing === "all" && Hangul.TAUGHT[n - 1] ? `<ul class="letters">${[...Hangul.TAUGHT[n - 1]].map(l => `<li><span lang="ko">${l}</span><small>${Hangul.SOUNDS[l] || "silent"}</small></li>`).join("")}</ul>` : ""}
       <ul class="words">${Lessons.list[n - 1].words.map(([w, means]) => `<li><button data-hear="${w}"><span lang="ko">${w}</span><small>${means}</small></button></li>`).join("")}</ul>
-      </section>`).join("") + `<p class="note">tap a word to hear it</p>`;
+      </section>`;
+    // Newest level first, and only levels you've learned something in.
+    const byLevel = () => [...Levels.list].reverse().map(level => {
+      const learned = done.filter(n => level.lessons.includes(n));
+      return learned.length ? Levels.section("notebook", level, Levels.list.length > 1 ? `${count(learned)} words` : "", learned.map(lesson).join("")) : "";
+    }).join("") + `<p class="note">tap a word to hear it</p>`;
     app.innerHTML = `<header class="top"><span>notebook</span>${close()}</header>
       <div class="filter" role="group" aria-label="Show">${["all", "letters", "words"].map(k => `<button data-show="${k}" aria-pressed="${k === showing}">${k}</button>`).join("")}</div>
       ${showing === "letters" ? lead(`${met.size} of 40 letters`) + chart(met)
         : !done.length ? lead("Nothing here yet. Letters and words gather here as you finish each lesson.")
-        : lead(`${showing === "all" ? `${met.size} letters, ` : ""}${words} words and phrases`) + byLesson()}`;
+        : lead(`${showing === "all" ? `${met.size} letters, ` : ""}${words} words and phrases`) + byLevel()}`;
     app.querySelectorAll("[data-show]").forEach(b => b.onclick = () => { showing = b.dataset.show; notebook(); $(`[data-show="${showing}"]`).focus({ preventScroll: true }); });
     app.querySelectorAll("[data-hear]").forEach(b => b.onclick = () =>
       Speech.say(b.dataset.hear, () => { app.querySelector(".note").textContent = "no Korean voice on this device"; }));
@@ -140,12 +144,13 @@
   function route() {
     const [, name = "", arg] = location.hash.split("/"), n = Number(arg);
     scrollTo(0, 0);
-    if (name === "lesson" && Lessons.list[n - 1] && (Store.finished()[n] || n === upNext())) return Lesson.open(app, n);
+    if (name === "lesson" && Lessons.list[n - 1] && (Store.finished()[n] || n === Levels.upNext())) return Lesson.open(app, n);
     if (name === "quiz" && Quizzes.list[n - 1] && !Quiz.locked(n)) return Quiz.open(app, n);
     if (name === "quiz") return location.replace("#/quizzes");
     (screens[name] || home)();
   }
   addEventListener("hashchange", route);
+  app.addEventListener("click", Levels.remember);
   route();
   // Another device may have moved on: pull quietly, and redraw only a screen that shows progress.
   const refresh = () => Store.sync().then(() => { if (/^#?\/?(lessons|notebook|quizzes)?$/.test(location.hash)) route(); }).catch(() => {});
