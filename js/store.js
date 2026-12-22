@@ -1,26 +1,27 @@
 // Progress: this browser always, plus a private GitHub gist when a token is set (as in Fika and Fairbairn).
-// Stored shape: { finished: { "1": "YYYY-MM-DD" } }, the date each lesson was first finished. The notebook follows from it.
-// The step you left off at stays on this device only.
+// Stored shape: { finished: { "1": "YYYY-MM-DD" }, beaten: { "1": "YYYY-MM-DD" } }, the date each lesson was first finished
+// and each quiz first beaten. The notebook follows from it. Where you left off, in a lesson or a quiz, stays on this device only.
 // The dev site (/dev/) keeps its own record, its own token and its own gist file, so trying things never touches the real one.
 const Store = (() => {
   const DEV = /\/dev\//.test(location.pathname);
   const NS = DEV ? "bora.dev." : "bora.";
-  const KEY = NS + "progress.v1", PLACE = NS + "place.v1", TOKEN = NS + "gist.token", GIST = NS + "gist.id", SYNCED = NS + "synced";
+  const KEY = NS + "progress.v1", PLACE = NS + "place.v1", QUIZ = NS + "quiz.v1", TOKEN = NS + "gist.token", GIST = NS + "gist.id", SYNCED = NS + "synced";
   const FILE = DEV ? "bora-dev-progress.json" : "bora-progress.json";
 
   const read = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch (e) { return fallback; } };
   const write = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {} };
-  const normal = p => ({ finished: { ...(p && p.finished) } });
+  const normal = p => ({ finished: { ...(p && p.finished) }, beaten: { ...(p && p.beaten) } });
   const load = () => normal(read(KEY, null));
   const today = () => new Date().toLocaleDateString("sv-SE");  // YYYY-MM-DD, local
 
-  // Both devices' lessons, each with its earliest date, so neither can wipe the other.
+  // Both devices' lessons and quizzes, each with its earliest date, so neither can wipe the other.
   function merge(a, b) {
-    const finished = { ...normal(a).finished };
-    for (const [n, date] of Object.entries(normal(b).finished)) if (!finished[n] || date < finished[n]) finished[n] = date;
-    return { finished };
+    const all = normal(a);
+    for (const [kind, dates] of Object.entries(normal(b)))
+      for (const [n, date] of Object.entries(dates)) if (!all[kind][n] || date < all[kind][n]) all[kind][n] = date;
+    return all;
   }
-  const text = p => JSON.stringify(Object.entries(p.finished).sort((x, y) => x[0] - y[0]));
+  const text = p => JSON.stringify([p.finished, p.beaten].map(dates => Object.entries(dates).sort((x, y) => x[0] - y[0])));
 
   // ---- Gist ----
   const token = () => localStorage.getItem(TOKEN);
@@ -76,6 +77,13 @@ const Store = (() => {
     finish(n) {
       write(KEY, merge(load(), { finished: { [n]: today() } }));
       write(PLACE, {});
+      sync().catch(() => {});
+    },
+    beaten: () => load().beaten,
+    quizPlace(n) { const p = read(QUIZ, {}); return p.quiz === n ? { step: p.step, missed: p.missed } : { step: 0, missed: [] }; },
+    quizLeftAt(n, step, missed) { write(QUIZ, { quiz: n, step, missed }); },
+    beat(n) {
+      write(KEY, merge(load(), { beaten: { [n]: today() } }));
       sync().catch(() => {});
     },
     async connect(value) {

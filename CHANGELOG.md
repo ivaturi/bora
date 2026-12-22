@@ -2,6 +2,26 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the GitHub Release.
 
+## 0.3.0 · Seven quizzes (2026-12-22)
+
+**What's new for you**
+
+- Quiz, next to the notebook: three on lessons 1 to 7, three on lessons 8 to 14, each harder than the one before.
+- A final exam with one question from every lesson.
+- Every question is something to try, and a wrong tap shows you what it would have been.
+- Get 8 of 10 right on the first try to open the next quiz. The final exam takes 12 of 14.
+- Settings and the version history now look like Fika's.
+
+**What we're testing**
+
+- Do the questions make you think, rather than remember?
+- Is 8 of 10 the right bar?
+
+**Known gaps**
+
+- The questions stay the same when you go again; only the order of the answers changes.
+- When you explain something aloud, you judge yourself.
+
 ## 0.2.0 · The whole alphabet (2026-12-22)
 
 **What's new for you**

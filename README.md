@@ -15,7 +15,8 @@ Run locally: `python3 -m http.server` and open it in a browser. Test after any c
 
 - `js/hangul.js`: which letters each lesson teaches, how they form blocks, how they sound.
 - `js/lessons.js`: the lessons, as data. The test checks that no step uses a letter before it has been taught.
-- `js/lesson.js` plays a lesson; `js/app.js` has home, the list of lessons, the notebook, settings and the release log.
+- `js/quizzes.js` holds the seven quizzes; `js/quiz.js` plays and lists them.
+- `js/lesson.js` plays a lesson; `js/app.js` has home, the list of lessons, the notebook, settings, sync and versions.
 - `js/store.js`: progress and gist sync. `js/speech.js`: the phone's Korean voice.
 - `fonts/`: the Korean font holds only the characters the app shows. After adding lessons, run `tools/make-font.sh`.
 
