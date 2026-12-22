@@ -2,6 +2,25 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the GitHub Release.
 
+## 0.2.0 · The whole alphabet (2026-12-22)
+
+**What's new for you**
+
+- Lessons 8 to 14: the other 21 letters, letters that go underneath, and a street in Seoul to read at the end.
+- From lesson 9 you ask for things in whole sentences.
+- Days are now lessons. Do as many as you like in one go; your progress is kept.
+- The front page shows the name as 보라, with bora and its meaning, purple, beside it.
+
+**What we're testing**
+
+- Can you work out most new letters yourself, from the ones you know?
+- Does all of it hold when you go faster than one lesson a day?
+
+**Known gaps**
+
+- The small sound changes where two blocks meet aren't taught yet.
+- Sound still depends on the phone's own Korean voice.
+
 ## 0.1.2 · The whole alphabet at a glance (2026-12-22)
 
 **What's new for you**

@@ -17,55 +17,74 @@ const Lesson = (() => {
     ㅣ: "Which one is a single tall line?", ㅅ: "Which one is a tooth?", ㄱ: "Which one is the back of your tongue, up?",
     ㅇ: "Which one makes no sound?", ㄹ: "Which one winds back and forth, for r?", ㄷ: "Which one is n with a lid?",
     ㅜ: "Which one is flat, with its stroke down?", ㅡ: "Which one is only a flat line?", ㅈ: "Which one is s with a lid?",
-    ㅓ: "Which one is tall, with its stroke to the left?", ㅋ: "Which one is g with more air?", ㅍ: "Which one is p, with two posts?", ㅎ: "Which one is only breath?"
+    ㅓ: "Which one is tall, with its stroke to the left?", ㅋ: "Which one is g with more air?", ㅍ: "Which one is p, with two posts?", ㅎ: "Which one is only breath?",
+    ㅑ: "Which one is a with one more stroke?", ㅕ: "Which one is eo with one more stroke?", ㅛ: "Which one is o with one more stroke?", ㅠ: "Which one is u with one more stroke?",
+    ㅐ: "Which one is a, leaning on i?", ㅔ: "Which one is eo, leaning on i?", ㅒ: "Which one is ae with one more stroke?", ㅖ: "Which one is e with one more stroke?",
+    ㅊ: "Which one is j with more air?", ㄲ: "Which one is g, twice?", ㄸ: "Which one is d, twice?", ㅃ: "Which one is b, twice?", ㅆ: "Which one is s, twice?", ㅉ: "Which one is j, twice?",
+    ㅘ: "Which one is o with a?", ㅝ: "Which one is u with eo?", ㅟ: "Which one is u with i?", ㅢ: "Which one is eu with i?", ㅙ: "Which one is o with ae?", ㅞ: "Which one is u with e?", ㅚ: "Which one is o with i?"
   };
+  // Underneath, these two sound different, so the question is different too.
+  const NUDGE_END = { ㅇ: "Which one is the circle, saying ng down here?", ㄹ: "Which one winds back and forth, and says l down here?" };
 
   const later = html => `<div class="later hide" aria-hidden="true">${html}</div>`;
   const hear = text => `<button class="hear" data-hear="${text}">hear it</button>`;
-  const ko = (text, cls) => `<div class="${cls}${text.length > 4 ? " long" : ""}" lang="ko">${text}</div>`;
-
+  const ko = (text, cls) => `<div class="${cls}${text.length > 7 ? " phrase" : text.length > 4 ? " long" : ""}" lang="ko">${text}</div>`;
   // Spelled-out sounds such as keo-pi stay on one line.
-  const ask = s => `<p class="ask">${s.ask.replace(/\w+-\w+/g, "<span>$&</span>")}</p>`;
+  const ask = s => `<p class="ask">${s.ask.replace(/\w+(-\w+)+/g, "<span>$&</span>")}</p>`;
+  // A vowel on its own is said with the silent circle in front; a consonant can't be said alone.
+  const alone = l => Hangul.isVowel(l) ? Hangul.compose("ㅇ", l) : "";
+  const name = l => l === "ㅇ" ? "silent" : Hangul.SOUNDS[l];
 
   // The letters to choose from: those the word needs, plus a few others, all already met, in the order they were taught.
-  function tray(word, day, at) {
-    const today = Lessons.days[day - 1].steps.slice(0, at).filter(s => s.kind === "meet").map(s => s.ko);
-    const known = [...Hangul.known(day - 1), ...today], need = new Set(Hangul.letters(word));
+  function tray(word, lesson, at) {
+    const today = Lessons.list[lesson - 1].steps.slice(0, at).filter(s => s.kind === "meet" || s.kind === "combine").map(s => s.ko);
+    const known = [...Hangul.known(lesson - 1), ...today], need = new Set(Hangul.letters(word));
     const size = Math.min(8, known.length, Math.max(need.size + 2, 4));
     for (const l of [...known].reverse()) if (need.size < size) need.add(l);
     return known.filter(l => need.has(l));
   }
+  // The words to choose from for a phrase, in an order that doesn't give it away.
+  const wordTray = s => [...new Set([...s.ko.split(" "), ...s.others])].sort();
 
-  function body(s, day, at) {
+  const check = s => later(`<p class="sound">${Hangul.sound(s.ko)}</p><p class="say">${s.text}</p>${hear(s.ko)}`);
+  const merge = (a, b, cls, s) => ask(s) + `<div class="join${cls}" lang="ko"><span class="a">${a}</span><span class="b">${b}</span><span class="ab">${s.ko}</span></div>` + check(s);
+
+  function body(s, lesson, at) {
     switch (s.kind) {
-      case "say": return `<p class="sound">${s.title}</p><p class="say">${s.text}</p>`;
+      case "say": return (s.ends ? `<div class="ends" lang="ko">${[...s.ends].join(" ")}</div>` : "") + `<p class="sound">${s.title}</p><p class="say">${s.text}</p>`;
       case "hook": return ko(s.ko, "word") + `<p class="say">${s.text}</p>`;
-      case "meet": return (s.art ? ART[s.art] : "") + ko(s.ko, "glyph new")
-        + `<p class="sound">${s.silent ? "silent" : Hangul.SOUNDS[s.ko]}</p><p class="say">${s.text}</p>` + (s.hear ? hear(s.hear) : "");
+      case "meet": return (s.art ? ART[s.art] : "") + ko(s.ko, "glyph new") + `<p class="sound">${name(s.ko)}</p><p class="say">${s.text}</p>`
+        + (alone(s.ko) ? hear(alone(s.ko)) : "");
+      case "combine": return ask(s) + `<div class="sum" lang="ko">${[...s.from].join("<i>+</i>")}<i>${s.from.length > 1 ? "=" : ""}</i><em>${s.ko}</em></div>`
+        + later(`<p class="sound">${name(s.ko)}</p><p class="say">${s.text}</p>${hear(alone(s.ko))}`);
       case "join": {
         const [a, b] = Hangul.letters(s.ko);
-        return `${ask(s)}<div class="join${Hangul.FLAT.includes(b) ? " under" : ""}" lang="ko"><span class="a">${a}</span><span class="b">${b}</span><span class="ab">${s.ko}</span></div>`
-          + later(`<p class="sound">${Hangul.sound(s.ko)}</p><p class="say">${s.text}</p>${hear(s.ko)}`);
+        return merge(a, b, Hangul.FLAT.includes(b) ? " under" : "", s);
       }
-      case "read": return `${ask(s)}` + ko(s.ko, "word") + later(`<p class="sound">${Hangul.sound(s.ko)}</p><p class="say">${s.text}</p>${hear(s.ko)}`);
-      case "build": return `${ask(s)}<div class="word built${s.ko.length > 4 ? " long" : ""}" lang="ko" aria-live="polite"></div><p class="say hint" aria-live="polite"></p>
-        <div class="tray">${tray(s.ko, day, at).map(l => `<button data-letter="${l}" lang="ko">${l}</button>`).join("")}</div>`;
-      case "find": return `${ask(s)}<ul class="menu">${[s.others[0], s.right, ...s.others.slice(1)].map(w =>
+      case "under": {
+        const { start, vowel, end } = Hangul.split(s.ko);
+        return merge(Hangul.compose(start, vowel), end, " below", s);
+      }
+      case "read": return ask(s) + ko(s.ko, "word") + check(s);
+      case "build":
+      case "phrase": return ask(s) + `<div class="word built${s.ko.length > 7 ? " phrase" : s.ko.length > 4 ? " long" : ""}" lang="ko" aria-live="polite"></div><p class="say hint" aria-live="polite"></p>
+        <div class="tray${s.kind === "phrase" ? " words-tray" : ""}">${(s.kind === "phrase" ? wordTray(s) : tray(s.ko, lesson, at)).map(p => `<button data-piece="${p}" lang="ko">${p}</button>`).join("")}</div>`;
+      case "find": return ask(s) + `<ul class="menu">${[s.others[0], s.right, ...s.others.slice(1)].map(w =>
         `<li><button data-word="${w}"><span lang="ko">${w}</span><small></small></button></li>`).join("")}</ul>`;
-      case "menu": return `${ask(s)}<ul class="menu small">${s.items.map(([w, price, means]) =>
+      case "menu": return ask(s) + `<ul class="menu small">${s.items.map(([w, price, means]) =>
         `<li><button data-word="${w}" data-means="${means}"><span lang="ko">${w}</span><small>${price}</small></button></li>`).join("")}</ul>`;
       case "end": return `<p class="sound">${s.title}</p><p class="say">${s.text}</p>` + (s.ko ? ko(s.ko, "word") : "");
     }
   }
 
-  function show(app, day, at) {
-    const steps = Lessons.days[day - 1].steps, s = steps[at];
-    const asks = s.kind === "join" || s.kind === "read", waits = ["build", "find", "menu"].includes(s.kind);
+  function show(app, lesson, at) {
+    const steps = Lessons.list[lesson - 1].steps, s = steps[at];
+    const asks = ["join", "under", "combine", "read"].includes(s.kind), waits = ["build", "phrase", "find", "menu"].includes(s.kind);
     let shown = !asks;
-    Store.leftAt(day, at);
-    app.innerHTML = `<header class="top"><a href="#/">bora</a><span>day ${day}</span></header>
+    Store.leftAt(lesson, at);
+    app.innerHTML = `<header class="top"><a href="#/">bora</a><span>lesson ${lesson}</span></header>
       <div class="ticks" role="img" aria-label="Step ${at + 1} of ${steps.length}">${steps.map((_, i) => `<i class="${i <= at ? "on" : ""}"></i>`).join("")}</div>
-      <div class="stage">${body(s, day, at)}</div>
+      <div class="stage">${body(s, lesson, at)}</div>
       <nav class="bottom"><button class="back">back</button><button id="next">${s.kind === "end" ? "done" : asks ? "say it, then check" : "next"}</button></nav>`;
     const $ = q => app.querySelector(q), next = $("#next");
     const ready = () => { next.style.visibility = "visible"; };
@@ -75,7 +94,7 @@ const Lesson = (() => {
     listen();
     scrollTo(0, 0);
 
-    $(".back").onclick = () => at ? show(app, day, at - 1) : location.hash = "#/";
+    $(".back").onclick = () => at ? show(app, lesson, at - 1) : location.hash = "#/";
     next.onclick = () => {
       if (!shown) {
         shown = true;
@@ -83,20 +102,23 @@ const Lesson = (() => {
         $(".later").removeAttribute("aria-hidden");
         if ($(".join")) $(".join").classList.add("done");
         next.textContent = "next";
-      } else if (at < steps.length - 1) show(app, day, at + 1);
-      else { Store.finish(day); location.hash = "#/"; }
+      } else if (at < steps.length - 1) show(app, lesson, at + 1);
+      else { Store.finish(lesson); location.hash = "#/"; }
     };
 
-    if (s.kind === "build") {
-      const want = Hangul.letters(s.ko);
+    if (s.kind === "build" || s.kind === "phrase") {
+      const byWord = s.kind === "phrase", want = byWord ? s.ko.split(" ") : Hangul.parts(s.ko);
+      const nudge = ({ place, letter }) => place === "end" && NUDGE_END[letter] || NUDGE[letter];
       let count = 0;
-      app.querySelectorAll("[data-letter]").forEach(b => b.onclick = () => {
-        const l = b.dataset.letter;
-        if (l !== want[count]) {
-          $(".hint").textContent = `That one is ${l === "ㅇ" ? "silent" : Hangul.SOUNDS[l]}. ${NUDGE[want[count]]}`;
+      app.querySelectorAll("[data-piece]").forEach(b => b.onclick = () => {
+        const p = b.dataset.piece, due = want[count];
+        if (p !== (byWord ? due : due.letter)) {
+          $(".hint").textContent = byWord ? `That one says ${Hangul.sound(p)}. ${s.hint}` : `That one is ${name(p)}. ${nudge(due)}`;
           return;
         }
-        $(".built").textContent = Hangul.written(s.ko, ++count);
+        count++;
+        // A thing and how many of it stay on one line.
+        $(".built").textContent = byWord ? want.slice(0, count).join(" ").replaceAll(" 하나", "\u00a0하나") : Hangul.written(s.ko, count);
         $(".hint").textContent = "";
         if (count === want.length) {
           $(".hint").textContent = s.text;
@@ -109,7 +131,7 @@ const Lesson = (() => {
     if (s.kind === "find") app.querySelectorAll("[data-word]").forEach(b => b.onclick = () => {
       const right = b.dataset.word === s.right;
       b.classList.add(right ? "right" : "out");
-      b.querySelector("small").textContent = right ? s.means : `you'll read this on day ${Hangul.dayOf(b.dataset.word)}`;
+      b.querySelector("small").textContent = right ? s.means : `you'll read this in lesson ${Hangul.lessonOf(b.dataset.word)}`;
       if (right) ready();
     });
     if (s.kind === "menu") app.querySelectorAll("[data-word]").forEach(b => b.onclick = () => {
@@ -119,6 +141,6 @@ const Lesson = (() => {
     });
   }
 
-  return { open: (app, day) => show(app, day, Math.min(Store.stepIn(day), Lessons.days[day - 1].steps.length - 1)), tray, NUDGE };
+  return { open: (app, lesson) => show(app, lesson, Math.min(Store.stepIn(lesson), Lessons.list[lesson - 1].steps.length - 1)), tray, wordTray, NUDGE };
 })();
 if (typeof module !== "undefined") module.exports = Lesson;

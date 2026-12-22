@@ -1,39 +1,38 @@
-// Home, the list of days, the notebook, settings and the release log. Lessons are in lesson.js.
+// Home, the list of lessons, the notebook, settings and the release log. Lessons are in lesson.js.
 (() => {
-  const VERSION = "0.1.2";
+  const VERSION = "0.2.0";
   // GitHub's template link for a token named Bora: gists read and write only, never expires.
   const TOKEN_URL = "https://github.com/settings/personal-access-tokens/new?name=Bora&description=Keeps+your+Bora+progress+in+a+private+gist&expires_in=none&gists=write";
   const app = document.getElementById("app");
-  const ready = Lessons.days.length, total = Hangul.DAYS.length;
+  const total = Lessons.list.length;
   const $ = q => app.querySelector(q);
   const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
   const when = date => new Date(date + "T12:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
   const close = (to = "#/") => `<a href="${to}">close</a>`;
 
-  // The first day not finished yet; past the last one there is, there's none.
-  const nextDay = () => { const f = Store.finished(); for (let d = 1; d <= ready; d++) if (!f[d]) return d; return 0; };
+  // The first lesson not finished yet, or 0 when all are.
+  const upNext = () => { const f = Store.finished(); return Lessons.list.findIndex((_, i) => !f[i + 1]) + 1; };
 
   function home() {
-    const day = nextDay(), started = day && Store.stepIn(day) > 0;
-    const main = day
-      ? `<a class="start" href="#/day/${day}"><b>day ${day}</b><span>${started ? "carry on where you left off" : Lessons.days[day - 1].about}</span></a>
-         ${Store.doneToday() && !started ? `<p class="note">That's today done. This one can wait until tomorrow, or not.</p>` : ""}`
-      : `<div class="start"><b>week one, done</b><span>day ${ready + 1} is on its way. Any day is there to read again.</span></div>`;
-    app.innerHTML = `<div class="stage home"><h1>bora${Store.DEV ? ` <em>dev</em>` : ""}</h1><p class="note">learn to read Korean, five minutes a day</p>
-      ${main}<a class="quiet" href="#/days">all ${total} days</a></div>
+    const n = upNext(), started = n && Store.stepIn(n) > 0;
+    const main = n
+      ? `<a class="start" href="#/lesson/${n}"><b>lesson ${n}</b><span>${started ? "carry on where you left off" : Lessons.list[n - 1].about}</span></a>`
+      : `<div class="start"><b>you can read</b><span>All 40 letters are yours. Any lesson is there to read again.</span></div>`;
+    app.innerHTML = `<div class="stage home"><h1><span lang="ko">보라</span> bora <small>purple${Store.DEV ? " · dev" : ""}</small></h1><p class="note">learn to read Korean, five minutes at a time</p>
+      ${main}<a class="quiet" href="#/lessons">all ${total} lessons</a></div>
       <nav class="bottom quietly"><a href="#/notebook">notebook</a><a href="#/settings">settings</a></nav>`;
   }
 
-  function days() {
-    const f = Store.finished(), next = nextDay();
+  function lessons() {
+    const f = Store.finished(), next = upNext();
     const titles = { 7: "a café menu", 10: "letters underneath", 11: "more underneath", 14: "a street in Seoul" };
     app.innerHTML = `<header class="top"><span>the alphabet</span>${close()}</header>
-      <ol class="days">${Hangul.DAYS.map((letters, i) => {
-        const d = i + 1, open = f[d] || d === next;
-        const row = `<span class="n">${d}</span><span ${letters ? 'lang="ko"' : ""}>${letters ? [...letters].join(" ") : titles[d]}</span>
-          <span class="n">${f[d] ? when(f[d]) : d === next ? "next" : d > ready ? "being written" : ""}</span>`;
-        return `<li class="${f[d] ? "past" : d === next ? "now" : ""}">${open ? `<a href="#/day/${d}">${row}</a>` : `<div>${row}</div>`}</li>`;
-      }).join("")}</ol><p class="note">Then words, then sentences.</p>`;
+      <ol class="lessons">${Hangul.TAUGHT.map((letters, i) => {
+        const n = i + 1, open = f[n] || n === next;
+        const row = `<span class="n">${n}</span><span ${letters ? 'lang="ko"' : ""}>${letters ? [...letters].join(" ") : titles[n]}</span>
+          <span class="n">${f[n] ? when(f[n]) : n === next ? "next" : ""}</span>`;
+        return `<li class="${f[n] ? "past" : n === next ? "now" : ""}">${open ? `<a href="#/lesson/${n}">${row}</a>` : `<div>${row}</div>`}</li>`;
+      }).join("")}</ol><p class="note">Then more words, and reading them with ease.</p>`;
   }
 
   // All 40 letters: the ones you've met in purple with their sound, the rest muted.
@@ -44,22 +43,22 @@
         : `<li class="ahead"><span lang="ko">${l}</span><small class="vh">not met yet</small></li>`).join("")}</ul></section>`).join("");
   }
 
-  // What you've learned, newest day first: everything, or only the words. Letters are a chart of the whole alphabet.
+  // What you've learned, newest lesson first: everything, or only the words. Letters are a chart of the whole alphabet.
   let showing = "all";
   function notebook() {
-    const f = Store.finished(), done = Object.keys(f).map(Number).filter(d => d <= ready).sort((a, b) => b - a);
-    const met = new Set(done.map(d => Hangul.DAYS[d - 1]).join(""));
-    const words = done.reduce((n, d) => n + Lessons.days[d - 1].words.length, 0);
+    const f = Store.finished(), done = Object.keys(f).map(Number).filter(n => n <= total).sort((a, b) => b - a);
+    const met = new Set(done.map(n => Hangul.TAUGHT[n - 1]).join(""));
+    const words = done.reduce((sum, n) => sum + Lessons.list[n - 1].words.length, 0);
     const lead = text => `<p class="lead" role="status">${text}</p>`;
-    const byDay = () => done.map(d => `<section class="entry"><h2><span>day ${d}</span><span>${when(f[d])}</span></h2>
-      ${showing === "all" && Hangul.DAYS[d - 1] ? `<ul class="letters">${[...Hangul.DAYS[d - 1]].map(l => `<li><span lang="ko">${l}</span><small>${Hangul.SOUNDS[l] || "silent"}</small></li>`).join("")}</ul>` : ""}
-      <ul class="words">${Lessons.days[d - 1].words.map(([w, means]) => `<li><button data-hear="${w}"><span lang="ko">${w}</span><small>${means}</small></button></li>`).join("")}</ul>
+    const byLesson = () => done.map(n => `<section class="entry"><h2><span>lesson ${n}</span><span>${when(f[n])}</span></h2>
+      ${showing === "all" && Hangul.TAUGHT[n - 1] ? `<ul class="letters">${[...Hangul.TAUGHT[n - 1]].map(l => `<li><span lang="ko">${l}</span><small>${Hangul.SOUNDS[l] || "silent"}</small></li>`).join("")}</ul>` : ""}
+      <ul class="words">${Lessons.list[n - 1].words.map(([w, means]) => `<li><button data-hear="${w}"><span lang="ko">${w}</span><small>${means}</small></button></li>`).join("")}</ul>
       </section>`).join("") + `<p class="note">tap a word to hear it</p>`;
     app.innerHTML = `<header class="top"><span>notebook</span>${close()}</header>
       <div class="filter" role="group" aria-label="Show">${["all", "letters", "words"].map(k => `<button data-show="${k}" aria-pressed="${k === showing}">${k}</button>`).join("")}</div>
       ${showing === "letters" ? lead(`${met.size} of 40 letters`) + chart(met)
-        : !done.length ? lead("Nothing here yet. Letters and words gather here as you finish each day.")
-        : lead(`${showing === "all" ? `${met.size} letters, ` : ""}${words} words and phrases`) + byDay()}`;
+        : !done.length ? lead("Nothing here yet. Letters and words gather here as you finish each lesson.")
+        : lead(`${showing === "all" ? `${met.size} letters, ` : ""}${words} words and phrases`) + byLesson()}`;
     app.querySelectorAll("[data-show]").forEach(b => b.onclick = () => { showing = b.dataset.show; notebook(); $(`[data-show="${showing}"]`).focus({ preventScroll: true }); });
     app.querySelectorAll("[data-hear]").forEach(b => b.onclick = () =>
       Speech.say(b.dataset.hear, () => { app.querySelector(".note").textContent = "no Korean voice on this device"; }));
@@ -126,17 +125,17 @@
     ).then(html => { if (location.hash === "#/releases") app.innerHTML = html; });
   }
 
-  const screens = { "": home, days, notebook, settings: () => settings(), releases };
+  const screens = { "": home, lessons, notebook, settings: () => settings(), releases };
   function route() {
-    const [, name = "", arg] = location.hash.split("/"), day = Number(arg);
+    const [, name = "", arg] = location.hash.split("/"), n = Number(arg);
     scrollTo(0, 0);
-    if (name === "day" && Lessons.days[day - 1] && (Store.finished()[day] || day === nextDay())) return Lesson.open(app, day);
+    if (name === "lesson" && Lessons.list[n - 1] && (Store.finished()[n] || n === upNext())) return Lesson.open(app, n);
     (screens[name] || home)();
   }
   addEventListener("hashchange", route);
   route();
   // Another device may have moved on: pull quietly, and redraw only a screen that shows progress.
-  const refresh = () => Store.sync().then(() => { if (/^#?\/?(days|notebook)?$/.test(location.hash)) route(); }).catch(() => {});
+  const refresh = () => Store.sync().then(() => { if (/^#?\/?(lessons|notebook)?$/.test(location.hash)) route(); }).catch(() => {});
   if (Store.hasToken()) refresh();
   document.addEventListener("visibilitychange", () => { if (!document.hidden && Store.hasToken()) refresh(); });
 })();
