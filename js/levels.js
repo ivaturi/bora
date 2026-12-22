@@ -31,21 +31,22 @@ const Levels = (() => {
   const upNext = () => { const done = Store.finished(); return list.filter(isOpen).flatMap(l => l.lessons).find(n => !done[n]) || 0; };
   const current = () => ofLesson(upNext()) || list.filter(isOpen).at(-1);
 
-  // One level on the lesson list, in the notebook or among the quizzes. With several levels they fold: the current one starts
+  // One level on the lesson list or among the quizzes. With several levels they fold: the current one starts
   // open, and a fold you change stays that way until you close the app.
   const folds = {};
+  const fold = (key, open) => `data-fold="${key}" ${folds[key] ?? open ? "open" : ""}`;
+  const title = (level, note) => `<h2>level ${level.n} · ${level.name}</h2><span>${note}</span>`;
+  const heading = (level, note) => `<div class="level-top">${title(level, note)}</div>`;
   function section(page, level, note, body) {
-    const key = page + level.n, open = isOpen(level);
-    const title = `<h2>level ${level.n} · ${level.name}</h2><span>${open ? note : toOpen(level)}</span>`;
-    if (!open) return `<section class="level ahead"><div class="level-top">${title}</div></section>`;
-    if (list.length === 1) return `<section class="level"><div class="level-top">${title}</div>${body}</section>`;
-    return `<details class="level" data-fold="${key}" ${folds[key] ?? level === current() ? "open" : ""}><summary class="level-top">${title}</summary>${body}</details>`;
+    if (!isOpen(level)) return `<section class="level ahead">${heading(level, toOpen(level))}</section>`;
+    if (list.length === 1) return `<section class="level">${heading(level, note)}${body}</section>`;
+    return `<details class="level" ${fold(page + level.n, level === current())}><summary class="level-top">${title(level, note)}</summary>${body}</details>`;
   }
   function remember(e) {
-    const summary = e.target.closest("summary"), fold = summary && summary.parentNode;
-    if (fold) folds[fold.dataset.fold] = !fold.open;  // the click comes before the fold changes
+    const summary = e.target.closest("summary"), changed = summary && summary.parentNode;
+    if (changed) folds[changed.dataset.fold] = !changed.open;  // the click comes before the fold changes
   }
 
-  return { list, lay, ofLesson, ofQuiz, quizName, isOpen, upNext, current, section, remember };
+  return { list, lay, ofLesson, ofQuiz, quizName, isOpen, upNext, current, fold, heading, section, remember };
 })();
 if (typeof module !== "undefined") module.exports = Levels;
