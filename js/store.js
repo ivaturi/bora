@@ -1,30 +1,32 @@
 // Progress: this browser always, plus a private GitHub gist when a token is set (as in Fika and Fairbairn).
-// Stored shape: { finished: { "1": "YYYY-MM-DD" }, beaten: { "lesson-1.2": "YYYY-MM-DD" }, taken, perfect }, the date each lesson was first finished
-// each quiz was first beaten, first taken to the end, and first had every question right.
-// Since 0.6 beating a quiz takes every question, so the last two of those come together; before, three in four was enough. The notebook follows from it. Where you left off, in a lesson or a quiz, stays on this device only.
+// Stored shape: { finished: { "1": "YYYY-MM-DD" }, beaten: { "lesson-1.2": "YYYY-MM-DD" }, taken, perfect, changedAt }, the date each lesson was first finished
+// and each quiz first beaten, first taken to the end, and first had every question right (since 0.5.1). Since 0.7 beating a quiz takes every question, so the
+// last two of those come together; before, three in four was enough. The notebook follows from it. changedAt is when you last finished a lesson or a quiz, an ISO time (since 0.5.5); the launchpad shows it. Where you left off, in a lesson or a quiz, stays on this device only.
 // Before 0.5 there were seven quizzes, beaten under "1" to "7". Those dates are kept, but no longer count for anything.
 // The dev site (/dev/) keeps its own record, its own token and its own gist file, so trying things never touches the real one.
 const Store = (() => {
   const DEV = /\/dev\//.test(location.pathname);
   const NS = DEV ? "bora.dev." : "bora.";
-  const KEY = NS + "progress.v1", PLACE = NS + "place.v1", QUIZ = NS + "quiz.v2", TOKEN = NS + "gist.token", GIST = NS + "gist.id", SYNCED = NS + "synced";
+  const KEY = NS + "progress.v1", PLACE = NS + "place.v1", QUIZ = NS + "quiz.v1", TOKEN = NS + "gist.token", GIST = NS + "gist.id", SYNCED = NS + "synced";
   const FILE = DEV ? "bora-dev-progress.json" : "bora-progress.json";
 
   const read = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch (e) { return fallback; } };
   const write = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {} };
   const KINDS = ["finished", "beaten", "taken", "perfect"];
-  const normal = p => Object.fromEntries(KINDS.map(kind => [kind, { ...(p && p[kind]) }]));
+  const normal = p => ({ ...Object.fromEntries(KINDS.map(kind => [kind, { ...(p && p[kind]) }])), changedAt: (p && p.changedAt) || "" });
   const load = () => normal(read(KEY, null));
+  const now = () => new Date().toISOString();
   const today = () => new Date().toLocaleDateString("sv-SE");  // YYYY-MM-DD, local
 
-  // Both devices' lessons and quizzes, each with its earliest date, so neither can wipe the other.
+  // Both devices' lessons and quizzes, each with its earliest date, so neither can wipe the other. The latest changedAt counts.
   function merge(a, b) {
-    const all = normal(a);
-    for (const [kind, dates] of Object.entries(normal(b)))
-      for (const [n, date] of Object.entries(dates)) if (!all[kind][n] || date < all[kind][n]) all[kind][n] = date;
+    const all = normal(a), more = normal(b);
+    if (more.changedAt > all.changedAt) all.changedAt = more.changedAt;
+    for (const kind of KINDS)
+      for (const [n, date] of Object.entries(more[kind])) if (!all[kind][n] || date < all[kind][n]) all[kind][n] = date;
     return all;
   }
-  const text = p => JSON.stringify(KINDS.map(kind => Object.entries(p[kind]).sort((x, y) => x[0] < y[0] ? -1 : 1)));
+  const text = p => JSON.stringify(KINDS.map(kind => Object.entries(p[kind]).sort((x, y) => x[0] < y[0] ? -1 : 1)).concat(p.changedAt));
 
   // ---- Gist ----
   const token = () => localStorage.getItem(TOKEN);
@@ -78,20 +80,21 @@ const Store = (() => {
     stepIn(n) { const p = read(PLACE, {}); return p.day === n ? p.step : 0; },
     leftAt(n, step) { write(PLACE, { day: n, step }); },
     finish(n) {
-      write(KEY, merge(load(), { finished: { [n]: today() } }));
+      write(KEY, merge(load(), { finished: { [n]: today() }, changedAt: now() }));
       write(PLACE, {});
       sync().catch(() => {});
     },
     beaten: () => load().beaten,
     // Where each quiz was left: the questions being asked in this round, how far along, and which were missed. Null forgets it.
+    // The same key as before 0.7, when it held one quiz, because the launchpad's connect.js clears it by that name.
     quizPlace: id => read(QUIZ, {})[id],
     quizLeftAt(id, place) { write(QUIZ, { ...read(QUIZ, {}), [id]: place || undefined }); },
     taken: () => load().taken,
     perfect: () => load().perfect,
     // Every question asked once; `held` when none is left to come back, which opens the next quiz.
     take(id, held) {
-      const now = { [id]: today() };
-      write(KEY, merge(load(), held ? { taken: now, beaten: now, perfect: now } : { taken: now }));
+      const day = { [id]: today() };
+      write(KEY, merge(load(), { taken: day, beaten: held ? day : {}, perfect: held ? day : {}, changedAt: now() }));
       sync().catch(() => {});
     },
     async connect(value) {

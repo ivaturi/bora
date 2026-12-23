@@ -2,7 +2,7 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the GitHub Release.
 
-## 0.6.0 · Tests that grow (2026-12-22)
+## 0.7.0 · Tests that grow (2026-12-23)
 
 **What's new for you**
 
@@ -21,6 +21,71 @@ Newest first. Each entry carries the stakeholder summary that also goes in the G
 
 - A missed question comes back in the same words; only the order of the answers changes.
 - Quizzes you've already beaten keep their colour, and what they opened stays open.
+
+## 0.6.0 · Themes, light and dark (2026-12-23)
+
+**What's new for you**
+
+- Bora wears the launchpad's themes: autumn, ocean and simple, each in light and dark. Simple in light is Bora as it was.
+- Bora stays purple in all of them, with a purple to suit each theme.
+- Bora follows the launchpad, so a theme you pick there shows up here. To give Bora its own, choose one in settings under "theme".
+- A sun at the top right of the home screen switches Bora between light and dark. It is filled in dark.
+
+**What we're testing**
+
+- Do you let Bora follow the launchpad, or give it a theme of its own?
+
+**Known gaps**
+
+- If you open Bora from its own Home Screen icon, it can't see the launchpad's choice. Choose the theme in Bora's settings there.
+- The choice is kept on each device, not in the gist.
+- Checked in a simulated phone only.
+
+## 0.5.5 · The time, not only the day (2026-12-23)
+
+**What's new for you**
+
+- Bora notes the time when you finish something, so the launchpad can say "5 minutes ago" instead of only "today".
+
+**What we're testing**
+
+- Is the time on the launchpad the one you expect?
+
+**Known gaps**
+
+- What you finished before this version has only its day.
+- Another device still on the older version doesn't note the time.
+
+## 0.5.4 · Back to the launchpad (2026-12-23)
+
+**What's new for you**
+
+- Settings has a new row, "launchpad", that takes you to your other apps.
+
+**What we're testing**
+
+- Do you use it to go from one app to the next?
+
+**Known gaps**
+
+- If you open Bora from its own Home Screen icon, the launchpad there may not show your other apps as connected, because an app opened that way keeps its own storage.
+- Checked in a simulated phone and iPad only.
+
+## 0.5.3 · Keep here, or keep saved (2026-12-23)
+
+**What's new for you**
+
+- When you connect a token and this device has progress that isn't in your gist, Bora asks which to keep: what's here, or what's saved. Before, it added the two together.
+- After "disconnect all" on the launchpad, connecting Bora by itself brings your own progress back first.
+
+**What we're testing**
+
+- Is it clear what each choice does?
+
+**Known gaps**
+
+- After "keep what's here", another connected device that still has the old progress adds it back when it next syncs.
+- Checked in a simulated phone only, with a made-up GitHub.
 
 ## 0.5.2 · A quieter quiz page (2026-12-22)
 

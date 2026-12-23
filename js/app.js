@@ -1,6 +1,6 @@
 // Home, the list of lessons, the notebook, settings, sync and versions. Lessons are in lesson.js, quizzes in quiz.js.
 (() => {
-  const VERSION = "0.6.0";
+  const VERSION = "0.7.0";
   // GitHub's template link for a token named Bora: gists read and write only, never expires.
   const TOKEN_URL = "https://github.com/settings/personal-access-tokens/new?name=Bora&description=Keeps+your+Bora+progress+in+a+private+gist&expires_in=none&gists=write";
   const app = document.getElementById("app");
@@ -10,6 +10,7 @@
   const when = date => new Date(date + "T12:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
   const close = (to = "#/") => `<a href="${to}">close</a>`;
 
+  const SUN = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M19.2 12.0L21.6 12.0M17.1 17.1L18.8 18.8M12.0 19.2L12.0 21.6M6.9 17.1L5.2 18.8M4.8 12.0L2.4 12.0M6.9 6.9L5.2 5.2M12.0 4.8L12.0 2.4M17.1 6.9L18.8 5.2"/></svg>`;
   function home() {
     const n = Levels.upNext(), level = Levels.current(), next = Levels.list[level.n], started = n && Store.stepIn(n) > 0;
     const where = `<small>level ${level.n} · ${level.name}</small>`;
@@ -17,9 +18,11 @@
       ? `<a class="start" href="#/lesson/${n}">${where}<b>lesson ${n}</b><span>${started ? "carry on where you left off" : Lessons.list[n - 1].about}</span></a>`
       : `<a class="start" href="#/quizzes">${where}<b>${level.read[0]}</b><span>${level.read[1]}${next ? ` The final tests open level ${next.n}.` : ""}</span></a>`;
     const quiz = Quiz.suggest(), name = quiz && (quiz.set.kind === "lesson" ? `quiz on lesson ${quiz.set.n}` : quiz.set.name);
-    app.innerHTML = `<div class="stage home"><h1><span lang="ko">보라</span> bora <small>purple${Store.DEV ? " · dev" : ""}</small></h1><p class="note">learn to read Korean, five minutes at a time</p>
+    app.innerHTML = `<header class="top"><button id="mode" role="switch" aria-checked="${BoraTheme.dark()}" aria-label="dark mode">${SUN}</button></header>
+      <div class="stage home"><h1><span lang="ko">보라</span> bora <small>purple${Store.DEV ? " · dev" : ""}</small></h1><p class="note">learn to read Korean, five minutes at a time</p>
       ${main}${quiz ? `<a class="quiet" href="#/quiz/${quiz.id}">${name}: ${Quizzes.STEPS[quiz.step - 1]}</a>` : ""}<a class="quiet" href="#/lessons">all ${total} lessons</a></div>
       <nav class="bottom quietly"><span><a href="#/notebook">notebook</a><a href="#/quizzes">quiz</a></span><a href="#/settings">settings</a></nav>`;
+    $("#mode").onclick = BoraTheme.toggle;
   }
 
   function lessons() {
@@ -95,9 +98,20 @@
   }
 
   // Settings, sync and versions are laid out as in Fika: a small label, then rows that open or act.
+  // Theme: the launchpad's, or one of Bora's own (js/theme.js). Hidden where the themes can't be loaded.
+  function themeRows() {
+    if (!BoraTheme.available) return "";
+    const row = (id, name, note) => {
+      const on = (id || null) === BoraTheme.own();
+      return `<li><button role="radio" aria-checked="${on}" data-theme-pick="${id}"><span><b>${name}</b>${note ? `<small>${note}</small>` : ""}</span>${on ? `<span class="right-note">in use</span>` : ""}</button></li>`;
+    };
+    return `<p class="section">theme</p>
+      <ul class="rows themes" role="radiogroup" aria-label="theme">${row("", "same as launchpad", "follows the theme you pick there")}${BoraTheme.THEMES.map(x => row(x, x)).join("")}</ul>`;
+  }
   function settings() {
     const row = (attrs, text, note) => `<ul class="rows"><li><${attrs}><span>${text}</span><span class="right-note">${note} &nbsp;→</span></${attrs.split(" ")[0]}></li></ul>`;
     app.innerHTML = `<header class="top"><span>settings</span>${close()}</header>
+      ${themeRows()}
       <p class="section">sync</p>
       ${row('a href="#/sync"', "private gist on github", Store.hasToken() ? "on" : "off")}
       <p class="section">sound</p>
@@ -105,10 +119,17 @@
       <p class="small-print faint" id="voice-note">Bora speaks with your phone's own Korean voice. If you hear nothing, turn off silent mode and turn the volume up.</p>
       <p class="section">version</p>
       ${row('a href="#/versions"', `bora ${VERSION}${Store.DEV ? " dev" : ""}`, "history")}
+      <p class="section">more apps</p>
+      ${row('a href="/"', "launchpad", "open")}
       <p class="section">sources</p>
       <p class="small-print">Lessons and quizzes are written for Bora. The <a href="https://github.com/ivaturi/bora" target="_blank" rel="noopener">code</a> is MIT licensed.</p>
       <p class="small-print">The typefaces are <a href="fonts/Inter-OFL.txt">Inter</a> and <a href="fonts/NotoSansKR-OFL.txt">Noto Sans KR</a> (SIL Open Font License).</p>
       <p class="small-print faint">Nothing you do here is counted, or sent anywhere except to your own gist.</p>`;
+    app.querySelectorAll("[data-theme-pick]").forEach(b => b.onclick = () => {
+      BoraTheme.pick(b.dataset.themePick || null);
+      settings();
+      $(`[data-theme-pick="${b.dataset.themePick}"]`).focus({ preventScroll: true });
+    });
     $("#voice").onclick = () => Speech.say("보라", () => { $("#voice-note").textContent = "There's no Korean voice on this device."; });
   }
 
@@ -133,11 +154,28 @@
       const token = $("#token").value.trim();
       if (!token) return $("#token").focus();
       busy("Connecting…");
-      Store.connect(token).then(() => stay("Done. Your progress is now in your gist."), e => stay(why(e)));
+      const connect = () => Store.connect(token).then(() => stay("Done. Your progress is now in your gist."));
+      // connect.js comes from the launchpad's site. Without it (running locally, or on dev), the two are added together.
+      const check = typeof Connect === "undefined" || Store.DEV ? Promise.resolve() : Connect.check("bora", token);
+      check.then(plan => plan ? location.hash === "#/sync" && keepScreen(plan, connect, stay) : connect()).catch(e => stay(why(e)));
     };
     if (!on) return;
     $("#now").onclick = () => { busy("Syncing…"); Store.sync().then(() => stay("Synced."), e => stay(why(e) + " Everything is still on this device.")); };
     $("#off").onclick = () => { Store.disconnect(); syncScreen("Disconnected. Everything is still on this device."); };
+  }
+
+  // This device has something the gist doesn't: one of them stays.
+  function keepScreen(plan, connect, stay) {
+    const row = (which, text, note) => `<li><button type="button" data-keep="${which}"><span>${text}<small>${note}</small></span><span class="right-note">→</span></button></li>`;
+    app.innerHTML = `<header class="top"><span>sync</span>${close("#/settings")}</header><div class="page"><h2 class="title">There's progress on this device</h2>
+        <div class="body"><p>Some of it isn't in your gist. Which do you want to keep?</p></div>
+        <ul class="rows keep">${row("here", "keep what's here", "replaces what's saved in your gist")}${row("saved", "keep what's saved", "replaces what's on this device")}</ul>
+        <p class="message" role="status"></p></div>`;
+    app.querySelectorAll("[data-keep]").forEach(b => b.onclick = () => {
+      app.querySelectorAll("[data-keep]").forEach(b => b.disabled = true);
+      $(".message").textContent = "Connecting…";
+      plan.keep(b.dataset.keep).then(connect).catch(e => stay(why(e)));
+    });
   }
 
   // The versions are read straight from CHANGELOG.md, so the history is written once.
