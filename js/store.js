@@ -1,6 +1,6 @@
 // Progress: this browser always, plus a private GitHub gist when a token is set (as in Fika and Fairbairn).
-// Stored shape: { finished: { "1": "YYYY-MM-DD" }, beaten: { "lesson-1.2": "YYYY-MM-DD" }, taken, perfect }, the date each lesson was first finished
-// and each quiz first beaten, first taken to the end, and first got all right (since 0.5.1). The notebook follows from it. Where you left off, in a lesson or a quiz, stays on this device only.
+// Stored shape: { finished: { "1": "YYYY-MM-DD" }, beaten: { "lesson-1.2": "YYYY-MM-DD" }, taken, perfect, changedAt }, the date each lesson was first finished
+// and each quiz first beaten, first taken to the end, and first got all right (since 0.5.1). The notebook follows from it. changedAt is when you last finished a lesson or a quiz, an ISO time (since 0.5.5); the launchpad shows it. Where you left off, in a lesson or a quiz, stays on this device only.
 // Before 0.5 there were seven quizzes, beaten under "1" to "7". Those dates are kept, but no longer count for anything.
 // The dev site (/dev/) keeps its own record, its own token and its own gist file, so trying things never touches the real one.
 const Store = (() => {
@@ -12,18 +12,20 @@ const Store = (() => {
   const read = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch (e) { return fallback; } };
   const write = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {} };
   const KINDS = ["finished", "beaten", "taken", "perfect"];
-  const normal = p => Object.fromEntries(KINDS.map(kind => [kind, { ...(p && p[kind]) }]));
+  const normal = p => ({ ...Object.fromEntries(KINDS.map(kind => [kind, { ...(p && p[kind]) }])), changedAt: (p && p.changedAt) || "" });
   const load = () => normal(read(KEY, null));
+  const now = () => new Date().toISOString();
   const today = () => new Date().toLocaleDateString("sv-SE");  // YYYY-MM-DD, local
 
-  // Both devices' lessons and quizzes, each with its earliest date, so neither can wipe the other.
+  // Both devices' lessons and quizzes, each with its earliest date, so neither can wipe the other. The latest changedAt counts.
   function merge(a, b) {
-    const all = normal(a);
-    for (const [kind, dates] of Object.entries(normal(b)))
-      for (const [n, date] of Object.entries(dates)) if (!all[kind][n] || date < all[kind][n]) all[kind][n] = date;
+    const all = normal(a), more = normal(b);
+    if (more.changedAt > all.changedAt) all.changedAt = more.changedAt;
+    for (const kind of KINDS)
+      for (const [n, date] of Object.entries(more[kind])) if (!all[kind][n] || date < all[kind][n]) all[kind][n] = date;
     return all;
   }
-  const text = p => JSON.stringify(KINDS.map(kind => Object.entries(p[kind]).sort((x, y) => x[0] < y[0] ? -1 : 1)));
+  const text = p => JSON.stringify(KINDS.map(kind => Object.entries(p[kind]).sort((x, y) => x[0] < y[0] ? -1 : 1)).concat(p.changedAt));
 
   // ---- Gist ----
   const token = () => localStorage.getItem(TOKEN);
@@ -77,7 +79,7 @@ const Store = (() => {
     stepIn(n) { const p = read(PLACE, {}); return p.day === n ? p.step : 0; },
     leftAt(n, step) { write(PLACE, { day: n, step }); },
     finish(n) {
-      write(KEY, merge(load(), { finished: { [n]: today() } }));
+      write(KEY, merge(load(), { finished: { [n]: today() }, changedAt: now() }));
       write(PLACE, {});
       sync().catch(() => {});
     },
@@ -88,8 +90,8 @@ const Store = (() => {
     perfect: () => load().perfect,
     // The end of a quiz: `won` opens the next one, `all` means every question right on the first try.
     take(n, won, all) {
-      const now = { [n]: today() };
-      write(KEY, merge(load(), { taken: now, beaten: won ? now : {}, perfect: all ? now : {} }));
+      const day = { [n]: today() };
+      write(KEY, merge(load(), { taken: day, beaten: won ? day : {}, perfect: all ? day : {}, changedAt: now() }));
       sync().catch(() => {});
     },
     async connect(value) {
