@@ -171,4 +171,5 @@ for (const f of readdirSync(new URL("../js", import.meta.url))) for (const c of 
 
 // The version in the app is the newest one in the release log
 assert.equal(file("js/app.js").match(/VERSION = "(.+?)"/)[1], file("CHANGELOG.md").match(/^## (\S+)/m)[1]);
+for (const [, v] of file("index.html").matchAll(/\?v=([\d.]+)/g)) assert.equal(v, file("js/app.js").match(/VERSION = "(.+?)"/)[1]);
 console.log(`ok: ${Levels.list.length} level, ${list.length} lessons, ${list.map(l => l.steps.length).join(" ")} steps; ${sets.flatMap(s => s.steps).length} quizzes, ${asked.size} questions`);

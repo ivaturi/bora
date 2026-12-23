@@ -2,6 +2,25 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the GitHub Release.
 
+## 0.6.0 · Themes, light and dark (2026-12-23)
+
+**What's new for you**
+
+- Bora wears the launchpad's themes: autumn, ocean and simple, each in light and dark. Simple in light is Bora as it was.
+- Bora stays purple in all of them, with a purple to suit each theme.
+- Bora follows the launchpad, so a theme you pick there shows up here. To give Bora its own, choose one in settings under "theme".
+- A sun at the top right of the home screen switches Bora between light and dark. It is filled in dark.
+
+**What we're testing**
+
+- Do you let Bora follow the launchpad, or give it a theme of its own?
+
+**Known gaps**
+
+- If you open Bora from its own Home Screen icon, it can't see the launchpad's choice. Choose the theme in Bora's settings there.
+- The choice is kept on each device, not in the gist.
+- Checked in a simulated phone only.
+
 ## 0.5.5 · The time, not only the day (2026-12-23)
 
 **What's new for you**
