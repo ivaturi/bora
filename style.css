@@ -3,13 +3,15 @@
 @font-face { font-family: "Noto Sans KR"; font-weight: 300; font-display: swap; src: url("fonts/noto-sans-kr-300.woff2") format("woff2"); }
 @font-face { font-family: "Noto Sans KR"; font-weight: 700; font-display: swap; src: url("fonts/noto-sans-kr-700-letters.woff2") format("woff2"); unicode-range: U+3131-3163; }
 
-/* Bora's built-in look, the simple theme. /themes.css on the launchpad's site is loaded after this file and sets the same names for the theme in use. */
+/* Bora's built-in look, in the colors of the simple theme. /themes.css on the launchpad's site is loaded after this file and sets the same names for the theme in use. */
 :root { color-scheme: light; --paper: #f6f5f1; --ink: #1b1b1b; --soft: #6f6d68; --synced: #3d8b57; }
 [data-mode=dark] { color-scheme: dark; --paper: #1a1a19; --ink: #efeeea; --soft: #a5a39d; --synced: #6cbf8a; }
 /* Bora's own colors, made from the theme's. left and held: the quiz circles. The accent is always purple, as the name says: a different one for each theme. */
-html { --serif: "Fraunces", "Noto Sans KR", Georgia, serif;
-  --faint: color-mix(in srgb, var(--soft) 78%, var(--paper)); --ghost: color-mix(in srgb, var(--soft) 50%, var(--paper)); --rule: color-mix(in srgb, var(--ink) 20%, var(--paper));
+html { --faint: color-mix(in srgb, var(--soft) 78%, var(--paper)); --ghost: color-mix(in srgb, var(--soft) 50%, var(--paper)); --rule: color-mix(in srgb, var(--ink) 20%, var(--paper));
   --held: color-mix(in srgb, var(--synced) 38%, var(--paper)); }
+/* title: the chosen typeface, as in /themes.css, with the app's own Korean letters after it. */
+html[data-font=lora] { --title: "Lora", "Noto Sans KR", Georgia, serif; }
+html[data-font=space] { --title: "Space Grotesk", "Noto Sans KR", sans-serif; }
 html[data-theme=autumn] { --accent: #74366f; --left: #e39a3b80; }
 html[data-theme=autumn][data-mode=dark] { --accent: #e3a9d9; --left: #e39a3b55; }
 html[data-theme=ocean] { --accent: #64458f; --left: #f3d08ab0; }
@@ -246,14 +248,14 @@ body::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: 
 [data-mode=dark] #mode circle { fill: currentColor; }
 /* Settings: each theme's name is in its own typeface, with no samples. */
 [data-mode=dark] .filter select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='6' fill='none' stroke='%23c9c5bd'%3E%3Cpath d='M1 1l3.5 3.5L8 1'/%3E%3C/svg%3E"); }
-/* Autumn and ocean: the serif for names, headlines, questions and how a letter sounds. The Korean keeps its plain typeface, where the strokes are clearest. */
-html:not([data-theme=simple]) {
-  & .home h1 { font-family: var(--serif); font-size: 1.35rem; font-weight: 900; letter-spacing: -.03em; }
+/* The chosen typeface is for names, headlines, questions and how a letter sounds. The Korean keeps its plain typeface, where the strokes are clearest. */
+html[data-font] {
+  & .home h1 { font-family: var(--title); font-size: 1.35rem; font-weight: 600; letter-spacing: -.03em; }
   & .home h1 [lang=ko] { letter-spacing: 0; }
   & .home h1 small { font-family: "Inter", sans-serif; letter-spacing: 0; }
-  & .start b { font-family: var(--serif); font-size: 3.6rem; font-weight: 900; letter-spacing: -.035em; }
-  & .title { font-family: var(--serif); font-weight: 800; letter-spacing: -.025em; }
-  & .ask, & .sound { font-family: var(--serif); font-weight: 600; letter-spacing: -.015em; }
+  & .start b { font-family: var(--title); font-size: 3.6rem; font-weight: 600; letter-spacing: -.035em; }
+  & .title { font-family: var(--title); font-weight: 600; letter-spacing: -.025em; }
+  & .ask, & .sound { font-family: var(--title); font-weight: 500; letter-spacing: -.015em; }
 }
 
 /* Small phones: keep each step on one screen */

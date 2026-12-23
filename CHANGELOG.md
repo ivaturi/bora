@@ -2,6 +2,26 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the GitHub Release.
 
+## 0.9.0 · Choose the typeface (2026-12-23)
+
+**What's new for you**
+
+- A typeface setting, under the theme: lora, a soft serif, or space, a crisp sans. Bora follows the launchpad's choice, or takes one of its own.
+- Titles and other bold text are lighter.
+- Simple takes the typeface you choose too.
+- A device where you haven't chosen anything starts in ocean, light, with space. What you have chosen stays.
+- Until you tap the sun it is light, and no longer follows the device.
+- Korean keeps its plain letters, where the strokes are clearest.
+
+**What we're testing**
+
+- Is the text inside Bora light enough now, and still easy to find your way by?
+
+**Known gaps**
+
+- If you open Bora from its own Home Screen icon, it can't see the launchpad's choice. Choose the typeface in Bora's settings there.
+- Checked in a simulated phone only.
+
 ## 0.8.0 · One settings page for every app (2026-12-23)
 
 **What's new for you**
