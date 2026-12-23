@@ -1,6 +1,6 @@
 // Home, the list of lessons, the notebook, settings, sync and versions. Lessons are in lesson.js, quizzes in quiz.js.
 (() => {
-  const VERSION = "0.5.3";
+  const VERSION = "0.5.4";
   // GitHub's template link for a token named Bora: gists read and write only, never expires.
   const TOKEN_URL = "https://github.com/settings/personal-access-tokens/new?name=Bora&description=Keeps+your+Bora+progress+in+a+private+gist&expires_in=none&gists=write";
   const app = document.getElementById("app");
@@ -105,6 +105,8 @@
       <p class="small-print faint" id="voice-note">Bora speaks with your phone's own Korean voice. If you hear nothing, turn off silent mode and turn the volume up.</p>
       <p class="section">version</p>
       ${row('a href="#/versions"', `bora ${VERSION}${Store.DEV ? " dev" : ""}`, "history")}
+      <p class="section">more apps</p>
+      ${row('a href="/"', "launchpad", "open")}
       <p class="section">sources</p>
       <p class="small-print">Lessons and quizzes are written for Bora. The <a href="https://github.com/ivaturi/bora" target="_blank" rel="noopener">code</a> is MIT licensed.</p>
       <p class="small-print">The typefaces are <a href="fonts/Inter-OFL.txt">Inter</a> and <a href="fonts/NotoSansKR-OFL.txt">Noto Sans KR</a> (SIL Open Font License).</p>
