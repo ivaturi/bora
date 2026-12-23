@@ -126,7 +126,7 @@ p a { text-decoration: underline; text-decoration-color: var(--accent); text-dec
 .sets.final .n:first-child { display: none; }
 .steps { display: flex; margin-right: -.4rem; }
 .steps > * { display: flex; align-items: center; justify-content: center; width: 44px; height: 48px; color: var(--faint); }
-/* As in Fika. Locked: a bare number. Open: a ring. Taken, with some missed: amber. All right: green. */
+/* As in Fika. Locked: a bare number. Open: a ring. Done, with some left to come back: amber. Every question right: green. */
 .steps i, .key i { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border: 1px solid transparent; border-radius: 50%; font-style: normal; }
 .steps .open i, .key .open i { border-color: var(--soft); color: var(--ink); }
 .steps .some i, .key .some i { background: var(--left); color: var(--ink); }
@@ -286,4 +286,6 @@ html:not([data-theme=simple]) {
   .quiz .built.phrase { font-size: 1.8rem; }
   .choices { margin-top: 0; gap: 0; }
   .choices button { min-height: 44px; }
+  .choices.grid button { font-size: 2.6rem; }
+  .choices.grid { gap: 0 2rem; }
 }

@@ -76,14 +76,13 @@ assert.equal(typed("ㅎㅏㄴㄱㅜㄱ"), "한국");
 assert.equal(typed("ㅂㅏㅃㅏ"), "바빠");
 assert.equal(typed("ㄱㅏㄴ", false), "가ㄴ");
 
-// Every lesson, unit and level has three quizzes, of a size that suits the bar of three in four
+// Every lesson, unit and level has three quizzes
 assert.deepEqual(Levels.list.flatMap(l => l.lessons), list.map((_, i) => i + 1));
 assert.equal(LessonQuizzes.length, list.length);
 assert.equal(TestQuizzes.units.length, Levels.list.flatMap(l => l.units).length);
 const sets = Levels.list.flatMap(Quizzes.setsOf);
 assert.equal(sets.length, 14 + 5 + 1);
-const SIZE = { lesson: 4, unit: 6, final: 10 };
-assert.deepEqual([4, 6, 10].map(n => Quizzes.needed(Array(n))), [3, 5, 8]);
+const SIZE = { lesson: () => 4, unit: n => 4 + 2 * n, final: () => 16 };  // tests grow through the level
 for (const { name, units, read, passed } of Levels.list) assert.ok(name && units.length && read.length === 2 && passed);
 
 // Every Korean letter was taught in the lessons a quiz follows, every question can be answered, and none is asked twice
@@ -94,7 +93,7 @@ for (const set of sets) {
   set.steps.forEach((questions, s) => {
     const id = Quizzes.idOf(set, s + 1);
     assert.equal(Quizzes.get(id).questions, questions);
-    assert.equal(questions.length, SIZE[set.kind], id);
+    assert.equal(questions.length, SIZE[set.kind](set.n), id);
     questions.forEach((q, k) => {
       const at = `${id}, question ${k + 1} (${q.kind})`;
       for (const w of JSON.stringify(q).match(/[ㄱ-ㅣ가-힣]+/g) || []) {
@@ -129,6 +128,12 @@ for (const set of sets) {
       if (q.kind === "order") assert.ok(q.menu.length >= q.least && q.least <= 3 && after >= 9, at);
     });
   });
+}
+// A test covers everything so far: its questions use every letter taught up to there
+for (const { kind, key, lessons, steps } of sets) if (kind !== "lesson") {
+  const text = steps.flat().map(q => [q.ask, q.ko, q.show, q.from, q.target, q.tray, ...(q.options || []).flat()].join(" ")).join(" ");
+  const used = new Set(text.match(/[ㄱ-ㅣ]/g).join("") + Hangul.letters(text));
+  for (const l of Hangul.known(lessons.at(-1))) assert.ok(used.has(l), `${key} never uses ${l}`);
 }
 for (const id of ["1", "7", "lesson-1.4", "lesson-15.1", "unit-6.1", "", undefined]) assert.equal(Quizzes.get(id), undefined);
 

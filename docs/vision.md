@@ -23,13 +23,15 @@ The course is in levels. Level 1 is the alphabet; beating its last final test op
 
 ## How it tests: the Feynman way
 
-Three quizzes for every lesson, three unit tests after every three lessons, and three final tests at the end of a level. Each set gets harder, and beating one opens the next. *(Abhi, 2026-12-22)*
+Three quizzes for every lesson, three unit tests after every three lessons, and three final tests at the end of a level. Each set gets harder, and getting every question right in one opens the next. *(Abhi, 2026-12-22)*
+
+A unit test covers everything so far in the level, so each is longer and more thorough than the one before: 6, 8, 10, 12 and 14 questions a step, then 16 in the final tests. *(Abhi, 2026-12-22)*
 
 1. **Look.** Notice something, in the letters or in your own mouth.
 2. **Try.** Change it, and predict what happens.
 3. **Explain.** Use it on something new, and say why in your own words.
 
-Only the lessons themselves open a set; quizzes never hold up the next lesson. The bar is three in four right on the first try.
+Only the lessons themselves open a set; quizzes never hold up the next lesson. A missed question comes back at the end until it is right.
 
 ## Principles
 
