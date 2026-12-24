@@ -12,12 +12,11 @@ html { --faint: color-mix(in srgb, var(--soft) 78%, var(--paper)); --ghost: colo
 /* title: the chosen typeface, as in /themes.css, with the app's own Korean letters after it. */
 html[data-font=lora] { --title: "Lora", "Noto Sans KR", Georgia, serif; }
 html[data-font=space] { --title: "Space Grotesk", "Noto Sans KR", sans-serif; }
-html[data-theme=autumn] { --accent: #74366f; --left: #e39a3b80; }
-html[data-theme=autumn][data-mode=dark] { --accent: #e3a9d9; --left: #e39a3b55; }
+/* For slate and the seasons, whose papers are all about as light or as dark; ocean and simple have their own after it. */
+html[data-theme]:where(:not([data-theme=simple])) { --accent: #66487f; --left: #e8cf7f; }
+html[data-theme]:where(:not([data-theme=simple]))[data-mode=dark] { --accent: #cdb6e6; --left: #857641; }
 html[data-theme=ocean] { --accent: #64458f; --left: #f3d08ab0; }
 html[data-theme=ocean][data-mode=dark] { --accent: #bfa8ee; --left: #8a6f3c; }
-html[data-theme=slate] { --accent: #66487f; --left: #e8cf7f; }
-html[data-theme=slate][data-mode=dark] { --accent: #cdb6e6; --left: #857641; }
 html[data-theme=simple] { --accent: #6a5089; --faint: #a9a7a1; --ghost: #c8c6c0; --rule: #d9d7d1; --left: #f1e2c0; --held: #b4c8b5; }
 html[data-theme=simple][data-mode=dark] { --accent: #b9a1dc; --faint: #85837d; --ghost: #5d5c57; --rule: #383836; --left: #6b5a2e; --held: color-mix(in srgb, var(--synced) 38%, var(--paper)); }
 html { background: var(--paper); }

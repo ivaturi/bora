@@ -2,6 +2,23 @@
 
 Newest first. Each entry carries the stakeholder summary that also goes in the GitHub Release.
 
+## 0.11.0 · Customize, with the seasons (2026-12-24)
+
+**What's new for you**
+
+- How Bora looks is on its own page now, customize, the first row in settings: theme, texture and typeface. Each follows the launchpad until you choose one here.
+- Eight new themes, two for each season: aurora and dusk, blossom and leaf, lupin and sea, moss and mushroom. The old autumn is gone; if you had it, you now have mushroom.
+- Texture: a blackboard's chalk dust, or plain.
+- Bora stays purple in all of them.
+
+**What we're testing**
+
+- Is a short list easier to choose from, and does one of them stick?
+
+**Known gaps**
+
+- Checked in a simulated phone only.
+
 ## 0.10.0 · Slate (2026-12-24)
 
 **What's new for you**

@@ -1,6 +1,6 @@
 // Home, the list of lessons, the notebook, settings, sync and versions. Lessons are in lesson.js, quizzes in quiz.js.
 (() => {
-  const VERSION = "0.10.0";
+  const VERSION = "0.11.0";
   // GitHub's template link for a token named Bora: gists read and write only, never expires.
   const TOKEN_URL = "https://github.com/settings/personal-access-tokens/new?name=Bora&description=Keeps+your+Bora+progress+in+a+private+gist&expires_in=none&gists=write";
   const app = document.getElementById("app");
@@ -97,34 +97,21 @@
     return `That didn't work (${e.message}).`;
   }
 
-  // Settings, laid out as in every app: theme, sync and launchpad; what only Bora has; version and sources. The look is /settings.css, on the launchpad's site.
+  // Settings, laid out as in every app: customize, sync and launchpad; what only Bora has; version and sources. The look is /settings.css, on the launchpad's site.
   const row = (to, text, note = "") => `<a class="s-row" href="${to}"><span>${text}</span><span class="s-note">${note} &nbsp;→</span></a>`;
-  // Theme: the launchpad's, or one of Bora's own (js/theme.js). Hidden where the themes can't be loaded.
-  const THEME_NOTES = { autumn: "maple in light, bonfire in dark", ocean: "shore in light, deep in dark", slate: "pebble in light, blackboard in dark", simple: "plain paper, in light or dark" };
-  const FACE_NOTES = { lora: "a soft serif", space: "a crisp sans" };
-  function themeRows() {
-    if (!BoraTheme.available) return "";
-    const choice = (id, name, note) => `<button class="s-row s-${id}" role="radio" aria-checked="${(id || null) === BoraTheme.own()}" data-theme-pick="${id}"><span><b>${name}</b> <em>in use</em><small>${note}</small></span>${id ? `<i aria-hidden="true"></i>` : ""}</button>`;
-    const face = (id, name, note) => `<button class="s-row s-${id}" role="radio" aria-checked="${(id || null) === BoraTheme.ownFont()}" data-font-pick="${id}"><span><b>${name}</b> <em>in use</em><small>${note}</small></span></button>`;
-    return `<p class="s-label">theme</p>
-      <div role="radiogroup" aria-label="theme">${choice("", "same as launchpad", "follows the theme you pick there")}${BoraTheme.THEMES.map(x => choice(x, x, THEME_NOTES[x])).join("")}</div>
-      <p class="s-label">typeface</p>
-      <div role="radiogroup" aria-label="typeface">${face("", "same as launchpad", "follows the typeface you pick there")}${BoraTheme.FONTS.map(x => face(x, x, FACE_NOTES[x])).join("")}</div>`;
+  // The theme, the texture and the typeface have a page of their own, filled by /looks.js. The row is hidden where the themes can't be loaded.
+  function customize() {
+    if (!BoraTheme.available) return settings();
+    app.innerHTML = `<div class="settings"><header class="top"><span>customize</span>${close("#/settings")}</header><div id="looks"></div></div>`;
+    Looks.show($("#looks"), BoraTheme);
   }
   function settings() {
     app.innerHTML = `<div class="settings"><header class="top"><span>settings</span>${close()}</header>
-      ${themeRows()}
+      ${BoraTheme.available ? `<div class="s-group">${row("#/customize", "customize", Looks.name(BoraTheme))}</div>` : ""}
       <div class="s-group">${row("#/sync", "github sync", Store.hasToken() ? "connected" : "not connected")}${row("/", "launchpad", "your other apps")}</div>
       <p class="s-label">sound</p>
       <button class="s-row" id="voice"><span>korean voice<small id="voice-note">no sound? turn off silent mode and turn the volume up</small></span><span class="s-note">try it</span></button>
       <div class="s-group">${row("#/versions", `bora ${VERSION}${Store.DEV ? " dev" : ""}`, "release notes")}${row("#/sources", "sources")}</div></div>`;
-    app.querySelectorAll("[data-theme-pick], [data-font-pick]").forEach(b => b.onclick = () => {
-      const y = scrollY, kind = "themePick" in b.dataset ? "theme" : "font", id = b.dataset[kind + "Pick"];
-      if (kind === "theme") BoraTheme.pick(id || null); else BoraTheme.pickFont(id || null);
-      settings();
-      scrollTo(0, y);
-      $(`[data-${kind}-pick="${id}"]`).focus({ preventScroll: true });
-    });
     $("#voice").onclick = () => Speech.say("보라", () => { $("#voice-note").textContent = "there's no korean voice on this device"; });
   }
   function sources() {
@@ -198,7 +185,7 @@
     ).then(html => { if (location.hash === "#/versions") app.innerHTML = html; });
   }
 
-  const screens = { "": home, lessons, notebook, quizzes: () => Quiz.menu(app), "quiz-info": () => Quiz.info(app), settings, sync: () => syncScreen(), versions, sources };
+  const screens = { "": home, lessons, notebook, quizzes: () => Quiz.menu(app), "quiz-info": () => Quiz.info(app), settings, customize, sync: () => syncScreen(), versions, sources };
   function route() {
     const [, name = "", arg] = location.hash.split("/"), n = Number(arg);
     scrollTo(0, 0);

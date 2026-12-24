@@ -9,7 +9,7 @@ Live at https://ivaturi.github.io/bora/. Static site: plain JS, no build step, p
 - [Ideas parking lot](docs/ideas.md)
 - [Changelog](CHANGELOG.md)
 
-Run locally: `python3 -m http.server` and open it in a browser. The themes come from `/themes.css` on the launchpad's site (repo `ivaturi.github.io`); without it, Bora shows its built-in simple look. Test after any change: `node tools/test.mjs`.
+Run locally: `python3 -m http.server` and open it in a browser. The themes and the page where you choose one come from `/themes.css` and `/looks.js` on the launchpad's site (repo `ivaturi.github.io`); without them, Bora shows its built-in simple look. Test after any change: `node tools/test.mjs`.
 
 ## How it's put together
 
@@ -18,7 +18,7 @@ Run locally: `python3 -m http.server` and open it in a browser. The themes come 
 - `js/levels.js`: which lessons and units make up each level, and what opens the next. Adding a level starts here.
 - `js/lesson-quizzes.js` holds three quizzes per lesson, `js/test-quizzes.js` the unit and final tests, in the kinds of question from `js/questions.js`. `js/quizzes.js` puts them in order; `js/quiz.js` plays and lists them.
 - `js/lesson.js` plays a lesson; `js/app.js` has home, the list of lessons, the notebook, settings, sync and versions.
-- `js/theme.js`: the theme, the typeface and light or dark, the launchpad's or Bora's own.
+- `js/theme.js`: the theme, the texture, the typeface and light or dark, the launchpad's or Bora's own.
 - `js/store.js`: progress and gist sync. `js/speech.js`: the phone's Korean voice.
 - `fonts/`: the Korean font holds only the characters the app shows. After adding lessons, run `tools/make-font.sh`.
 
