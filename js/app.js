@@ -1,6 +1,6 @@
 // Home, the list of lessons, the notebook, settings, sync and versions. Lessons are in lesson.js, quizzes in quiz.js.
 (() => {
-  const VERSION = "0.12.0";
+  const VERSION = "0.13.0";
   // GitHub's template link for a token named Bora: gists read and write only, never expires.
   const TOKEN_URL = "https://github.com/settings/personal-access-tokens/new?name=Bora&description=Keeps+your+Bora+progress+in+a+private+gist&expires_in=none&gists=write";
   const app = document.getElementById("app");
@@ -8,7 +8,9 @@
   const $ = q => app.querySelector(q);
   const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
   const when = date => new Date(date + "T12:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
-  const close = (to = "#/") => `<a href="${to}">close</a>`;
+  // js/theme.js adds the app's name and the sun to every header.
+  const top = title => `<header class="top"></header><h1 class="heading">${title}</h1>`;
+  const BACK = `<header class="top"><a href="#/settings">‹ settings</a></header>`;   // on the pages that settings opens
 
   function home() {
     const n = Levels.upNext(), level = Levels.current(), next = Levels.list[level.n], started = n && Store.stepIn(n) > 0;
@@ -20,7 +22,7 @@
     app.innerHTML = `<header class="top"></header>
       <div class="stage home"><h1><span lang="ko">보라</span> bora <small>purple${Store.DEV ? " · dev" : ""}</small></h1><p class="note">learn to read Korean, five minutes at a time</p>
       ${main}${quiz ? `<a class="quiet" href="#/quiz/${quiz.id}">${name}: ${Quizzes.STEPS[quiz.step - 1]}</a>` : ""}<a class="quiet" href="#/lessons">all ${total} lessons</a></div>
-      <nav class="bottom quietly"><span><a href="#/notebook">notebook</a><a href="#/quizzes">quiz</a></span><a href="#/settings">settings</a></nav>`;
+      <nav class="bottom quietly"><span><a href="#/notebook">notebook</a><a href="#/quizzes">quiz</a></span></nav>`;
   }
 
   function lessons() {
@@ -31,7 +33,7 @@
           <span class="n">${f[n] ? when(f[n]) : n === next ? "next" : ""}</span>`;
       return `<li class="${f[n] ? "past" : n === next ? "now" : ""}">${open ? `<a href="#/lesson/${n}">${text}</a>` : `<div>${text}</div>`}</li>`;
     };
-    app.innerHTML = `<header class="top"><span>lessons</span>${close()}</header>
+    app.innerHTML = `${top("lessons")}
       ${Levels.list.map(level => Levels.section("lessons", level, `${level.lessons.filter(n => f[n]).length} of ${level.lessons.length}`,
         `<ol class="lessons">${level.lessons.map(row).join("")}</ol>`)).join("")}<p class="note">Then more words, and reading them with ease.</p>`;
   }
@@ -64,7 +66,7 @@
       return `<details class="gathered" ${Levels.fold(`lesson${n}`, n === learned[0])}><summary><span class="n">${n}</span>
         ${letters ? `<span class="new" lang="ko">${[...letters].join(" ")}</span>` : `<span>${Lessons.list[n - 1].title}</span>`}<span class="n">${count([n])}</span></summary>${listed(words(n))}</details>`;
     };
-    app.innerHTML = `<header class="top"><span>notebook</span>${close()}</header>
+    app.innerHTML = `${top("notebook")}
       ${showing === "letters" ? lead(`${met.size} of 40 letters`) + chart(met)
         : !learned.length ? lead("Nothing here yet. Letters and words gather here as you finish each lesson.")
         : `<section class="level">${Levels.heading(level, count(learned))}${showing === "all" ? learned.map(lesson).join("") : listed(learned.flatMap(words))}</section><p class="note">tap a word to hear it</p>`}
@@ -100,11 +102,11 @@
   // The theme, the texture and the typeface have a page of their own, filled by /looks.js. The row is hidden where the themes can't be loaded.
   function customize() {
     if (!BoraTheme.available) return settings();
-    app.innerHTML = `<div class="settings"><header class="top"><span>customize</span>${close("#/settings")}</header><div id="looks"></div></div>`;
+    app.innerHTML = `<div class="settings">${BACK}<h1 class="heading">customize</h1><div id="looks"></div></div>`;
     Looks.show($("#looks"), BoraTheme);
   }
   function settings() {
-    app.innerHTML = `<div class="settings"><header class="top"><span>settings</span>${close()}</header>
+    app.innerHTML = `<div class="settings">${top("settings")}
       ${BoraTheme.available ? `<div class="s-group">${row("#/customize", "customize", Looks.name(BoraTheme))}</div>` : ""}
       <div class="s-group">${row("#/sync", "github sync", Store.hasToken() ? "connected" : "not connected")}${row("/", "launchpad", "your other apps")}</div>
       <p class="s-label">sound</p>
@@ -113,7 +115,7 @@
     $("#voice").onclick = () => Speech.say("보라", () => { $("#voice-note").textContent = "there's no korean voice on this device"; });
   }
   function sources() {
-    app.innerHTML = `<div class="settings"><header class="top"><span>sources</span>${close("#/settings")}</header>
+    app.innerHTML = `<div class="settings">${BACK}<h1 class="heading">sources</h1>
       <p class="s-print">Lessons and quizzes are written for Bora. The <a href="https://github.com/ivaturi/bora" target="_blank" rel="noopener">code</a> is MIT licensed.</p>
       <p class="s-print">Bora speaks with your phone's own Korean voice.</p>
       <p class="s-print">The typefaces are <a href="/fonts/Lora-OFL.txt">Lora</a>, <a href="/fonts/SpaceGrotesk-OFL.txt">Space Grotesk</a>, <a href="fonts/Inter-OFL.txt">Inter</a> and <a href="fonts/NotoSansKR-OFL.txt">Noto Sans KR</a> (SIL Open Font License).</p>
@@ -122,7 +124,7 @@
 
   function syncScreen(message = "") {
     const on = Store.hasToken(), last = Store.lastSync();
-    app.innerHTML = `<header class="top"><span>sync</span>${close("#/settings")}</header>
+    app.innerHTML = `${BACK}
       <form id="connect" class="page" action="#" method="post" autocomplete="on">
         <h2 class="title">${on ? "Synced with your gist" : "Save in a private gist"}</h2>
         <div class="body">${on ? `<p>Your lessons, quizzes and notebook are saved in a private gist on your GitHub account. Bora syncs when you open it, and after every lesson or quiz you finish.</p>
@@ -154,7 +156,7 @@
   // This device has something the gist doesn't: one of them stays.
   function keepScreen(plan, connect, stay) {
     const row = (which, text, note) => `<li><button type="button" data-keep="${which}"><span>${text}<small>${note}</small></span><span class="right-note">→</span></button></li>`;
-    app.innerHTML = `<header class="top"><span>sync</span>${close("#/settings")}</header><div class="page"><h2 class="title">There's progress on this device</h2>
+    app.innerHTML = `${BACK}<div class="page"><h2 class="title">There's progress on this device</h2>
         <div class="body"><p>Some of it isn't in your gist. Which do you want to keep?</p></div>
         <ul class="rows keep">${row("here", "keep what's here", "replaces what's saved in your gist")}${row("saved", "keep what's saved", "replaces what's on this device")}</ul>
         <p class="message" role="status"></p></div>`;
@@ -174,7 +176,7 @@
     });
   }
   function versions() {
-    const head = `<header class="top"><span>versions</span>${close("#/settings")}</header>`;
+    const head = `${BACK}<h1 class="heading">versions</h1>`;
     app.innerHTML = head;
     fetch(`CHANGELOG.md?v=${VERSION}`).then(r => r.ok ? r.text() : Promise.reject()).then(md =>
       head + `<div class="versions">${parseLog(md).map(v => `<section class="version"><h2><span class="v-number">${esc(v.number)}</span><span>${esc(v.name)}</span><span class="v-date">${v.date ? when(v.date) : ""}</span></h2>

@@ -59,7 +59,7 @@ const Quiz = (() => {
   // Behind the information icon: how the quizzes work, so the list itself can stay bare.
   function info(app) {
     const terms = rows => `<dl class="terms">${rows.map(([name, text]) => `<div><dt>${name}</dt><dd>${text}</dd></div>`).join("")}</dl>`;
-    app.innerHTML = `<header class="top"><span>about the quizzes</span><a href="#/quizzes">close</a></header>
+    app.innerHTML = `<header class="top"><a href="#/quizzes">‹ quiz</a></header><h1 class="heading">about the quizzes</h1>
       <p class="section">three steps, each harder than the last</p>
       ${terms([["1 · look", "Notice something, in the letters or in your own mouth."], ["2 · try", "Change it, and predict what happens."], ["3 · explain", "Use it on something new, and say why."]])}
       <p class="section">three kinds</p>
@@ -83,7 +83,7 @@ const Quiz = (() => {
       return `<li class="${wait ? "" : "now"}"><span class="n">${set.kind === "lesson" ? set.n : ""}</span>${name}${wait ? `<span class="n">${wait}</span>` : `<span class="steps">${all.map(mark).join("")}</span>`}</li>`;
     };
     const count = sets => { const all = sets.flatMap(steps); return `${all.filter(q => beaten[q.id]).length} of ${all.length}`; };
-    app.innerHTML = `<header class="top"><span class="with-info">quiz<a href="#/quiz-info" aria-label="About the quizzes">${INFO}</a></span><a href="#/">close</a></header>
+    app.innerHTML = `<header class="top"></header><h1 class="heading with-info">quiz<a href="#/quiz-info" aria-label="About the quizzes">${INFO}</a></h1>
       ${Levels.list.map(level => {
         const { units, final } = Quizzes.of(level), withSets = units.filter(u => u.sets.length);
         if (!withSets.length && !final) return "";
@@ -104,7 +104,7 @@ const Quiz = (() => {
     const miss = () => { const i = at.asked[at.step]; if (!at.missed.includes(i)) at.missed.push(i); save(); };
     const forward = () => { at.step++; save(); at.step < at.asked.length ? show() : roundEnd(); };
     const listen = () => app.querySelectorAll("[data-hear]").forEach(b => b.onclick = () => Speech.say(b.dataset.hear, () => { b.textContent = "no Korean voice on this device"; }));
-    const top = `<header class="top"><a href="#/quizzes">bora</a><span>${title}</span></header>`;
+    const top = `<header class="top"><a href="#/quizzes">‹ quiz</a><span>${title}</span></header>`;
     const trayOf = (pieces, cls = "") => `<div class="tray ${cls}">${pieces.map(p => `<button data-piece="${p}" lang="ko">${p}</button>`).join("")}</div>`;
 
     const choices = q => `<div class="choices ${q.size || ""}">${shuffle(q.options.map(o => [].concat(o))).map(([o, note]) => `<button data-note="${note || ""}" ${isKorean(o) ? 'lang="ko"' : ""}>${o}</button>`).join("")}</div>`;

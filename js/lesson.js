@@ -82,7 +82,7 @@ const Lesson = (() => {
     const asks = ["join", "under", "combine", "read"].includes(s.kind), waits = ["build", "phrase", "find", "menu"].includes(s.kind);
     let shown = !asks;
     Store.leftAt(lesson, at);
-    app.innerHTML = `<header class="top"><a href="#/">bora</a><span>level ${Levels.ofLesson(lesson).n} · lesson ${lesson}</span></header>
+    app.innerHTML = `<header class="top"><span>level ${Levels.ofLesson(lesson).n} · lesson ${lesson}</span></header>
       <div class="ticks" role="img" aria-label="Step ${at + 1} of ${steps.length}">${steps.map((_, i) => `<i class="${i <= at ? "on" : ""}"></i>`).join("")}</div>
       <div class="stage">${body(s, lesson, at)}</div>
       <nav class="bottom"><button class="back">back</button><button id="next">${s.kind === "end" ? "done" : asks ? "say it, then check" : "next"}</button></nav>`;
