@@ -41,7 +41,7 @@ Only the lessons themselves open a set; quizzes never hold up the next lesson. A
 4. A word's English spelling stays hidden until you've tried to read it, or it is the question.
 5. Calm, never gamified: no points, streaks or praise.
 6. Any pace. Miss a day or do five lessons in one; nothing is lost and nothing says wait.
-7. Static site; progress in this browser and a private gist. *(Same as Fika and Fairbairn)*
+7. Static site; progress in this browser and the private repository `learning`. *(Same as Fika and Fairbairn)*
 
 **Look.** Japanese minimalism as Fika: off-white paper, ink, light type, one thing in focus. The accent is a muted purple. That and the name are the only nods to BTS, and should stay nearly imperceptible. *(Abhi, 2026-12-22)*
 

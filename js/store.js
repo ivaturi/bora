@@ -1,9 +1,10 @@
-// Progress: this browser always, plus a private GitHub gist when a token is set (as in Fika and Fairbairn).
+// Progress: this browser always, plus the private repository ivaturi/learning when a token for it is set (learning.js), or, on a device
+// that hasn't been moved there yet, a private GitHub gist.
 // Stored shape: { finished: { "1": "YYYY-MM-DD" }, beaten: { "lesson-1.2": "YYYY-MM-DD" }, taken, perfect, changedAt }, the date each lesson was first finished
 // and each quiz first beaten, first taken to the end, and first had every question right (since 0.5.1). Since 0.7 beating a quiz takes every question, so the
 // last two of those come together; before, three in four was enough. The notebook follows from it. changedAt is when you last finished a lesson or a quiz, an ISO time (since 0.5.5); the launchpad shows it. Where you left off, in a lesson or a quiz, stays on this device only.
 // Before 0.5 there were seven quizzes, beaten under "1" to "7". Those dates are kept, but no longer count for anything.
-// The dev site (/dev/) keeps its own record, its own token and its own gist file, so trying things never touches the real one.
+// The dev site (/dev/) keeps its own record, its own token and its own files, so trying things never touches the real one.
 const Store = (() => {
   const DEV = /\/dev\//.test(location.pathname);
   const NS = DEV ? "bora.dev." : "bora.";
@@ -67,14 +68,19 @@ const Store = (() => {
     localStorage.setItem(SYNCED, new Date().toISOString());
   }
 
-  // One sync at a time, so two can't each create a gist.
-  let last = Promise.resolve();
-  const sync = () => last = last.catch(() => {}).then(() => token() ? pullMergePush() : undefined);
+  // ---- The learning repository ----
+  const repo = (typeof Learning !== "undefined" ? Learning : require("./learning.js"))({
+    app: "bora", name: "Bora", ns: NS, folder: DEV ? "languages/korean/dev/" : "languages/korean/", key: KEY, places: [PLACE, QUIZ], gistFile: FILE,
+    load, save: p => write(KEY, p), merge, text, syncGist: pullMergePush,
+    notebook: p => Object.keys(p.finished).map(Number).filter(n => Lessons.list[n - 1]).sort((a, b) => b - a).map(n => {
+      const letters = [...Hangul.TAUGHT[n - 1] || ""].join(" "), { title, about, words } = Lessons.list[n - 1];
+      return `## ${n}. ${letters || title || about}\n\n*${p.finished[n]}*\n\n${words.map(([word, means]) => `- **${word}**: ${means}`).join("\n")}`;
+    })
+  }), sync = repo.sync;
 
   return {
-    DEV, merge, sync,
-    hasToken: () => !!token(),
-    lastSync: () => localStorage.getItem(SYNCED),
+    DEV, merge,
+    hasToken: () => !!repo.savesTo(),
     finished: () => load().finished,
     // The place was first saved when lessons were called days, so it keeps that name.
     stepIn(n) { const p = read(PLACE, {}); return p.day === n ? p.step : 0; },
@@ -97,12 +103,6 @@ const Store = (() => {
       write(KEY, merge(load(), { taken: day, beaten: held ? day : {}, perfect: held ? day : {}, changedAt: now() }));
       sync().catch(() => {});
     },
-    async connect(value) {
-      localStorage.setItem(TOKEN, value.trim());
-      localStorage.removeItem(GIST);
-      try { await sync(); }
-      catch (e) { localStorage.removeItem(TOKEN); throw e; }
-    },
-    disconnect() { [TOKEN, GIST, SYNCED].forEach(k => localStorage.removeItem(k)); }
+    ...repo
   };
 })();

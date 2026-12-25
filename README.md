@@ -2,7 +2,7 @@
 
 Learn to read Korean on the phone, five minutes at a time. The first course is the alphabet: 40 letters in 14 lessons. *Bora* (보라) is Korean for purple.
 
-Live at https://ivaturi.github.io/bora/. Static site: plain JS, no build step, progress in localStorage and, if you connect a token, a private GitHub gist.
+Live at https://ivaturi.github.io/bora/. Static site: plain JS, no build step, progress in localStorage and, if you connect a token, the private repository `ivaturi/learning`.
 
 - [Vision, principles and persona](docs/vision.md)
 - [Learning log](docs/learning-log.md)
@@ -19,12 +19,12 @@ Run locally: `python3 -m http.server` and open it in a browser. The themes and t
 - `js/lesson-quizzes.js` holds three quizzes per lesson, `js/test-quizzes.js` the unit and final tests, in the kinds of question from `js/questions.js`. `js/quizzes.js` puts them in order; `js/quiz.js` plays and lists them.
 - `js/lesson.js` plays a lesson; `js/app.js` has home, the list of lessons, the notebook, settings, sync and versions.
 - `js/theme.js`: the theme, the texture, the typeface and light or dark, the launchpad's or Bora's own.
-- `js/store.js`: progress and gist sync. `js/speech.js`: the phone's Korean voice.
+- `js/store.js`: progress. `js/learning.js`: saving it, with the notebook, in the `languages/korean` folder of `ivaturi/learning`; the same file in Bora, Agora, Flux and Circuits. `js/speech.js`: the phone's Korean voice.
 - `fonts/`: the Korean font holds only the characters the app shows. After adding lessons, run `tools/make-font.sh`.
 
 ## Branches
 
-- **main** is live, at the site's root. **dev** is for trying things first, at `/dev/`, with its own data and its own gist file.
+- **main** is live, at the site's root. **dev** is for trying things first, at `/dev/`, with its own data and its own files.
 - A push to either branch rebuilds both.
 
 MIT, see [LICENSE](LICENSE). The fonts have their own licences, in `fonts/`.
