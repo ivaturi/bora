@@ -1,6 +1,6 @@
 // Home, the list of lessons, the notebook, settings, sync and versions. Lessons are in lesson.js, quizzes in quiz.js.
 (() => {
-  const VERSION = "0.11.0";
+  const VERSION = "0.12.0";
   // GitHub's template link for a token named Bora: gists read and write only, never expires.
   const TOKEN_URL = "https://github.com/settings/personal-access-tokens/new?name=Bora&description=Keeps+your+Bora+progress+in+a+private+gist&expires_in=none&gists=write";
   const app = document.getElementById("app");
@@ -10,7 +10,6 @@
   const when = date => new Date(date + "T12:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
   const close = (to = "#/") => `<a href="${to}">close</a>`;
 
-  const SUN = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M19.2 12.0L21.6 12.0M17.1 17.1L18.8 18.8M12.0 19.2L12.0 21.6M6.9 17.1L5.2 18.8M4.8 12.0L2.4 12.0M6.9 6.9L5.2 5.2M12.0 4.8L12.0 2.4M17.1 6.9L18.8 5.2"/></svg>`;
   function home() {
     const n = Levels.upNext(), level = Levels.current(), next = Levels.list[level.n], started = n && Store.stepIn(n) > 0;
     const where = `<small>level ${level.n} · ${level.name}</small>`;
@@ -18,11 +17,10 @@
       ? `<a class="start" href="#/lesson/${n}">${where}<b>lesson ${n}</b><span>${started ? "carry on where you left off" : Lessons.list[n - 1].about}</span></a>`
       : `<a class="start" href="#/quizzes">${where}<b>${level.read[0]}</b><span>${level.read[1]}${next ? ` The final tests open level ${next.n}.` : ""}</span></a>`;
     const quiz = Quiz.suggest(), name = quiz && (quiz.set.kind === "lesson" ? `quiz on lesson ${quiz.set.n}` : quiz.set.name);
-    app.innerHTML = `<header class="top"><button id="mode" role="switch" aria-checked="${BoraTheme.dark()}" aria-label="dark mode">${SUN}</button></header>
+    app.innerHTML = `<header class="top"></header>
       <div class="stage home"><h1><span lang="ko">보라</span> bora <small>purple${Store.DEV ? " · dev" : ""}</small></h1><p class="note">learn to read Korean, five minutes at a time</p>
       ${main}${quiz ? `<a class="quiet" href="#/quiz/${quiz.id}">${name}: ${Quizzes.STEPS[quiz.step - 1]}</a>` : ""}<a class="quiet" href="#/lessons">all ${total} lessons</a></div>
       <nav class="bottom quietly"><span><a href="#/notebook">notebook</a><a href="#/quizzes">quiz</a></span><a href="#/settings">settings</a></nav>`;
-    $("#mode").onclick = BoraTheme.toggle;
   }
 
   function lessons() {
