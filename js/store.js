@@ -1,4 +1,4 @@
-// Progress: this browser always, plus the private repository ivaturi/learning when a token for it is set (/learning.js, on the launchpad's site), or, on a device
+// Progress: this browser always, plus your private repository "learning" when a token for it is set (/learning.js, on the launchpad's site), or, on a device
 // that hasn't been moved there yet, a private GitHub gist.
 // Stored shape: { finished: { "1": "YYYY-MM-DD" }, beaten: { "lesson-1.2": "YYYY-MM-DD" }, taken, perfect, changedAt }, the date each lesson was first finished
 // and each quiz first beaten, first taken to the end, and first had every question right (since 0.5.1). Since 0.7 beating a quiz takes every question, so the
@@ -72,9 +72,9 @@ const Store = (() => {
   // Without /learning.js (it couldn't be loaded, or this runs locally) everything stays on this device, and is saved another time.
   const alone = () => {
     const has = name => !!localStorage.getItem(NS + name), offline = async () => { throw Object.assign(new Error("offline"), { status: 0 }); };
-    return { sync: async () => {}, later() {}, connect: offline, syncNow: offline, url: "https://github.com/ivaturi/learning", tokenUrl: "https://github.com/settings/personal-access-tokens",
+    return { sync: async () => {}, later() {}, connect: offline, syncNow: offline, url: () => "https://github.com", newRepoUrl: "https://github.com/new", tokenUrl: "https://github.com/settings/personal-access-tokens",
       savesTo: () => has("repo.token") ? "repo" : has("gist.token") ? "gist" : "", canReuse: () => false, lastSync: () => localStorage.getItem(SYNCED), foundOld: () => true,
-      disconnect() { ["repo.token", "repo.moved", "gist.token", "gist.id", "synced"].forEach(name => localStorage.removeItem(NS + name)); } };
+      disconnect() { ["repo.token", "repo.name", "repo.moved", "gist.token", "gist.id", "synced"].forEach(name => localStorage.removeItem(NS + name)); } };
   };
   const repo = (typeof Learning === "undefined" ? alone : Learning)({
     app: "bora", name: "Bora", ns: NS, folder: DEV ? "languages/korean/dev/" : "languages/korean/", key: KEY, places: [PLACE, QUIZ], gistFile: FILE,
